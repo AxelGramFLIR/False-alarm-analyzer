@@ -1,0 +1,308 @@
+'use strict';
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, nativeTheme } = require('electron');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const i18n = require('../shared/i18n');
+const guide = require('../shared/guide');
+const ops = require('./fileops');
+const report = require('./report');
+const { sortZip } = require('./sorter');
+const { writeExcel } = require('./excel');
+
+const tr = i18n.tr;
+const isMac = process.platform === 'darwin';
+nativeTheme.themeSource = 'light';
+
+// ---------------------------------------------------------------- logging
+const logDir = path.join(os.homedir(), '.video_sorter_logs');
+fs.mkdirSync(logDir, { recursive: true });
+const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+const logFile = path.join(logDir, `false_alarm_analyzer_${stamp}.log`);
+function log(msg) {
+  const t = new Date().toTimeString().slice(0, 8);
+  try { fs.appendFileSync(logFile, `[${t}] ${msg}\n`); } catch (_) { /* ignore */ }
+}
+log(`=== FALSE ALARM ANALYZER ${app.getVersion()} - SESSION STARTED ===`);
+log(`${process.platform} ${os.release()} · Electron ${process.versions.electron}`);
+process.on('uncaughtException', e => log(`[CRASH] ${e.stack || e}`));
+
+// ---------------------------------------------------------------- settings
+const settingsFile = path.join(app.getPath('userData'), 'settings.json');
+let settings = {};
+try { settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch (_) { settings = {}; }
+function saveSettings() {
+  try {
+    fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
+    fs.writeFileSync(settingsFile, JSON.stringify(settings, null, 2));
+  } catch (e) { log(`[ERROR] settings: ${e.message}`); }
+}
+if (!settings.language) {
+  const loc = app.getLocale().slice(0, 2);
+  settings.language = ['de', 'fr'].includes(loc) ? loc : 'en';
+}
+i18n.setLanguage(settings.language);
+
+// ---------------------------------------------------------------- window
+let win = null;
+const menuState = { ratingMode: false, showLog: false };
+
+function send(channel, ...args) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
+}
+const action = name => () => send('menu', name);
+
+function buildMenu() {
+  const t = guide.terms(settings.language, process.platform);
+  const template = [];
+  if (isMac) {
+    template.push({
+      label: app.name,
+      submenu: [
+        { role: 'about', label: tr('About False alarm analyzer') },
+        { type: 'separator' },
+        { role: 'services' },
+        { type: 'separator' },
+        { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' },
+        { type: 'separator' },
+        { role: 'quit', label: tr('Quit') + ' False alarm analyzer' },
+      ],
+    });
+  }
+  template.push({
+    label: t.FILE,
+    submenu: [
+      { label: tr('Analyze ZIP File…'), accelerator: 'CmdOrCtrl+O', click: action('analyze') },
+      { label: tr('Start Alarm Validation'), accelerator: 'CmdOrCtrl+R', click: action('toggleValidation'), visible: !menuState.ratingMode },
+      { label: tr('Stop Alarm Validation'), accelerator: 'CmdOrCtrl+R', click: action('toggleValidation'), visible: menuState.ratingMode },
+      { label: tr('Report (Excel)…'), accelerator: 'CmdOrCtrl+E', click: action('report') },
+      ...(isMac ? [] : [{ type: 'separator' }, { role: 'quit', label: tr('Quit') }]),
+    ],
+  });
+  template.push({
+    label: t.EDIT,
+    submenu: [
+      { label: tr('Undo'), accelerator: 'CmdOrCtrl+Z', click: action('undo') },
+      { type: 'separator' },
+      { role: 'cut', label: tr('Cut') },
+      { role: 'copy', label: tr('Copy') },
+      { role: 'paste', label: tr('Paste') },
+      { role: 'selectAll', label: tr('Select All') },
+    ],
+  });
+  template.push({
+    label: tr('Validation'),
+    submenu: [
+      { label: tr('Mark as True Alarm (T)'), click: action('rateTrue') },
+      { label: tr('Mark as False Alarm (F)'), click: action('rateFalse') },
+      { label: tr('Skip (S)'), click: action('skip') },
+    ],
+  });
+  template.push({
+    label: t.VIEW,
+    submenu: [
+      {
+        label: tr('Language'),
+        submenu: i18n.LANGUAGES.map(l => ({
+          label: l.name, type: 'radio', checked: settings.language === l.code, click: () => send('menu', `language:${l.code}`),
+        })),
+      },
+      { label: tr('Show Log'), type: 'checkbox', checked: menuState.showLog, accelerator: 'CmdOrCtrl+Shift+L', click: action('toggleLog') },
+      { type: 'separator' },
+      { role: 'resetZoom', label: tr('Actual Size') },
+      { role: 'zoomIn', label: tr('Zoom In') },
+      { role: 'zoomOut', label: tr('Zoom Out') },
+      { type: 'separator' },
+      { role: 'togglefullscreen', label: tr('Toggle Full Screen') },
+      { role: 'toggleDevTools', label: tr('Developer Tools'), accelerator: isMac ? 'Alt+Command+I' : 'Ctrl+Shift+I' },
+    ],
+  });
+  if (isMac) template.push({ role: 'windowMenu', label: tr('Window') });
+  template.push({
+    role: 'help',
+    label: t.HELP,
+    submenu: [
+      { label: tr('False alarm analyzer Guide'), accelerator: isMac ? 'Command+Shift+/' : 'F1', click: action('guide') },
+      { type: 'separator' },
+      { label: tr('Open Debug Logs'), click: () => openLogs() },
+      ...(isMac ? [] : [{ type: 'separator' }, { label: tr('About False alarm analyzer'), click: showAbout }]),
+    ],
+  });
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+function showAbout() {
+  dialog.showMessageBox(win, {
+    type: 'info', title: 'False alarm analyzer',
+    message: 'False alarm analyzer', detail: tr('Version %@', app.getVersion()),
+  });
+}
+
+function openLogs() {
+  log('[ACTION] openLogs');
+  shell.showItemInFolder(logFile);
+}
+
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1440, height: 900, minWidth: 1060, minHeight: 680,
+    title: 'False alarm analyzer',
+    backgroundColor: '#f2f4f8',
+    icon: path.join(__dirname, '..', '..', 'build', 'icon.png'),
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, '..', 'preload.js'),
+      contextIsolation: true, nodeIntegration: false, sandbox: true,
+    },
+  });
+  win.once('ready-to-show', () => { if (!process.env.FAA_SCREENSHOT) win.show(); });
+  win.loadFile(path.join(__dirname, '..', 'renderer', 'index.html'));
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', e => e.preventDefault());
+  win.webContents.on('render-process-gone', (_e, d) => log(`[CRASH] renderer ${d.reason}`));
+  win.webContents.on('console-message', e => { if (e.level === 'error' || e.level === 'warning') log(`[RENDERER] ${e.message}`); });
+
+  // Test hook: FAA_SCREENSHOT=out.png renders the window offscreen and exits.
+  if (process.env.FAA_SCREENSHOT) {
+    win.webContents.once('did-finish-load', () => setTimeout(async () => {
+      if (process.env.FAA_SCRIPT) await win.webContents.executeJavaScript(process.env.FAA_SCRIPT).catch(e => log(String(e)));
+      setTimeout(async () => {
+        const img = await win.webContents.capturePage();
+        fs.writeFileSync(process.env.FAA_SCREENSHOT, img.toPNG());
+        app.exit(0);
+      }, Number(process.env.FAA_DELAY || 1500));
+    }, 800));
+  }
+}
+
+app.whenReady().then(() => {
+  buildMenu();
+  createWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+});
+app.on('window-all-closed', () => app.quit());
+
+// ---------------------------------------------------------------- IPC
+const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...a) => {
+  try { return await fn(...a); } catch (e) { log(`[ERROR] ${ch}: ${e.stack || e}`); throw e; }
+});
+
+handle('app:info', () => ({
+  platform: process.platform, version: app.getVersion(), logFile, logDir,
+  downloads: app.getPath('downloads'), home: os.homedir(), sep: path.sep,
+}));
+handle('settings:get', () => settings);
+handle('settings:set', (key, value) => {
+  settings[key] = value;
+  saveSettings();
+  if (key === 'language') { i18n.setLanguage(value); buildMenu(); log(`[LANG] ${value}`); }
+  return true;
+});
+handle('menu:state', state => { Object.assign(menuState, state); buildMenu(); return true; });
+handle('log', msg => { log(msg); return true; });
+handle('logs:open', () => openLogs());
+
+handle('dialog:openZip', async defaultPath => {
+  const r = await dialog.showOpenDialog(win, {
+    title: tr('Choose the event report ZIP file'), defaultPath: defaultPath || app.getPath('downloads'),
+    properties: ['openFile'], filters: [{ name: 'ZIP', extensions: ['zip'] }],
+  });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const p = r.filePaths[0];
+  return { path: p, size: fs.statSync(p).size };
+});
+handle('dialog:openFolder', async (title, defaultPath) => {
+  const r = await dialog.showOpenDialog(win, {
+    title, defaultPath: defaultPath || app.getPath('downloads'), properties: ['openDirectory', 'createDirectory'],
+  });
+  return r.canceled ? null : r.filePaths[0] || null;
+});
+handle('ui:alert', o => dialog.showMessageBox(win, { type: o.type || 'info', title: o.title, message: o.title, detail: o.message, buttons: ['OK'] }));
+handle('ui:contextMenu', items => new Promise(resolve => {
+  let chosen = null;
+  const build = list => list.map(it => (it.type === 'separator' ? { type: 'separator' } : {
+    label: it.label, type: it.type || 'normal', checked: !!it.checked, enabled: it.enabled !== false,
+    submenu: it.submenu ? build(it.submenu) : undefined,
+    click: it.submenu ? undefined : () => { chosen = it.id; },
+  }));
+  Menu.buildFromTemplate(build(items)).popup({ window: win, callback: () => setTimeout(() => resolve(chosen), 0) });
+}));
+
+handle('fs:list', (dir, sort) => ops.listDir(dir, sort));
+handle('fs:isDir', p => ops.isDir(p));
+handle('fs:exists', p => ops.exists(p));
+handle('fs:parent', p => path.dirname(p));
+handle('fs:categoryFor', p => ops.categoryFor(p));
+handle('fs:hasClassFolders', p => ops.hasClassFolders(p));
+handle('fs:createClassFolders', p => ops.createClassFolders(p));
+handle('fs:transfer', (paths, dir) => {
+  const r = ops.transferAll(paths, dir);
+  r.moves.forEach(m => log(`[${m.copied ? 'COPY' : 'MOVE'}] ${m.from} -> ${m.to}`));
+  r.errors.forEach(e => log(`[ERROR] transfer ${e.path}: ${e.message}`));
+  return r;
+});
+handle('fs:classify', (paths, asTrue) => {
+  const r = ops.classify(paths, asTrue);
+  r.moves.forEach(m => log(`[CLASSIFY] ${path.basename(m.from)} -> ${asTrue ? 'true' : 'false'} alarm`));
+  r.errors.forEach(e => log(`[ERROR] classify ${e.path}: ${e.message}`));
+  return r;
+});
+handle('fs:undo', moves => { const r = ops.undo(moves); log(`[UNDO] ${r.restored.length} files`); return r; });
+handle('fs:unrated', (root, sort) => ops.unratedVideos(root, sort));
+handle('fs:ratingCounts', root => ops.ratingCounts(root));
+handle('fs:guessFolder', (root, last) => ops.guessFolder(root, last));
+handle('fs:pathFor', (base, ...parts) => path.join(base, ...parts));
+handle('shell:showItems', paths => { if (paths[0]) shell.showItemInFolder(paths[0]); });
+handle('shell:openPath', p => shell.openPath(p));
+
+handle('sort:start', async (zip, outputBase) => {
+  const output = path.join(outputBase || path.dirname(zip), 'sorted_videos');
+  log(`[PROCESS] zip=${zip} output=${output}`);
+  const summary = await sortZip({
+    zip, output, tr,
+    log: m => { log(`[UI] ${m}`); send('sort:log', m); },
+    progress: (value, key, ...args) => send('sort:progress', { value, key, args }),
+    trash: p => shell.trashItem(p),
+  });
+  return { output, summary };
+});
+
+handle('report:load', dir => report.loadReport(dir));
+handle('report:saveSettings', (dir, s) => report.saveSettings(dir, s));
+
+async function savePath(title, ext, defaultDir) {
+  const d = new Date();
+  const name = `False-Alarm-Report_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.${ext}`;
+  if (process.env.FAA_EXPORT_DIR) return path.join(process.env.FAA_EXPORT_DIR, name); // test hook
+  const r = await dialog.showSaveDialog(win, {
+    title, defaultPath: path.join(defaultDir || app.getPath('documents'), name),
+    filters: [{ name: ext.toUpperCase(), extensions: [ext] }],
+  });
+  return r.canceled ? null : r.filePath;
+}
+handle('export:excel', async (model, defaultDir) => {
+  const file = await savePath(tr('Save report as Excel'), 'xlsx', defaultDir);
+  if (!file) return null;
+  await writeExcel(model, file);
+  log(`[EXPORT] ${file}`);
+  if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
+  return file;
+});
+handle('export:pdf', async (html, defaultDir) => {
+  const file = await savePath(tr('Save report as PDF'), 'pdf', defaultDir);
+  if (!file) return null;
+  const tmp = path.join(app.getPath('temp'), `faa-report-${Date.now()}.html`);
+  fs.writeFileSync(tmp, html);
+  const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
+  try {
+    await pw.loadFile(tmp);
+    const pdf = await pw.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { marginType: 'default' } });
+    fs.writeFileSync(file, pdf);
+  } finally {
+    pw.destroy();
+    fs.rmSync(tmp, { force: true });
+  }
+  log(`[EXPORT] ${file}`);
+  if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
+  return file;
+});

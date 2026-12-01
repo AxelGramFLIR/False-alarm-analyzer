@@ -1,0 +1,950 @@
+/* Shared translations (English keys -> [German, French]). Generated from the Swift app's
+   Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
+(function (root) {
+  const TRANSLATIONS = {
+  "Show in File Explorer": ["Im Datei-Explorer zeigen", "Afficher dans l’Explorateur de fichiers"],
+  "Analyze ZIP File…": [
+    "ZIP-Datei auswerten…",
+    "Analyser un fichier ZIP…"
+  ],
+  "Analyze ZIP File": [
+    "ZIP-Datei auswerten",
+    "Analyser un fichier ZIP"
+  ],
+  "Report (Excel)…": [
+    "Auswertung (Excel)…",
+    "Rapport (Excel)…"
+  ],
+  "Undo": [
+    "Rückgängig",
+    "Annuler"
+  ],
+  "Undo %@": [
+    "Rückgängig: %@",
+    "Annuler : %@"
+  ],
+  "Validation": [
+    "Validierung",
+    "Validation"
+  ],
+  "Stop Alarm Validation": [
+    "Alarmvalidierung beenden",
+    "Arrêter la validation des alarmes"
+  ],
+  "Start Alarm Validation": [
+    "Alarmvalidierung starten",
+    "Démarrer la validation des alarmes"
+  ],
+  "Mark as True Alarm (T)": [
+    "Als True alarm markieren (T)",
+    "Marquer comme vraie alarme (T)"
+  ],
+  "Mark as False Alarm (F)": [
+    "Als False alarm markieren (F)",
+    "Marquer comme fausse alarme (F)"
+  ],
+  "Skip (S)": [
+    "Überspringen (S)",
+    "Passer (S)"
+  ],
+  "Show Log": [
+    "Protokoll anzeigen",
+    "Afficher le journal"
+  ],
+  "Open Debug Logs": [
+    "Debug-Logs öffnen",
+    "Ouvrir les journaux de débogage"
+  ],
+  "Language": [
+    "Sprache",
+    "Langue"
+  ],
+  "User Guide": [
+    "Benutzeranleitung",
+    "Guide d’utilisation"
+  ],
+  "False alarm analyzer Guide": [
+    "False alarm analyzer – Anleitung",
+    "Guide de False alarm analyzer"
+  ],
+  "Open the user guide (⌘?)": [
+    "Benutzeranleitung öffnen (⌘?)",
+    "Ouvrir le guide d’utilisation (⌘?)"
+  ],
+  "Standard macOS menu items switch language after restarting the app.": [
+    "Die macOS-Standardmenüs wechseln die Sprache nach einem Neustart der App.",
+    "Les menus standard de macOS changent de langue après le redémarrage de l’app."
+  ],
+  "Sort, browse and rate event videos": [
+    "Ereignisvideos sortieren, durchsuchen und bewerten",
+    "Trier, parcourir et évaluer les vidéos d’événements"
+  ],
+  "Stop Validation": [
+    "Validierung beenden",
+    "Arrêter la validation"
+  ],
+  "Alarm Validation": [
+    "Alarmvalidierung",
+    "Validation des alarmes"
+  ],
+  "Review unrated videos one after another and classify them with T / F (⌘R)": [
+    "Unbewertete Videos nacheinander prüfen und mit T / F klassifizieren (⌘R)",
+    "Examiner les vidéos non évaluées l’une après l’autre et les classer avec T / F (⌘R)"
+  ],
+  "Report…": [
+    "Auswertung…",
+    "Rapport…"
+  ],
+  "True/false summary and false alarm rate, Excel export (⌘E)": [
+    "True/False-Auswertung und Fehlalarmrate, Excel-Export (⌘E)",
+    "Synthèse vraies/fausses alarmes et taux de fausses alarmes, export Excel (⌘E)"
+  ],
+  "Analyze an event report ZIP file (⌘O)": [
+    "ZIP-Datei mit Ereignisbericht auswerten (⌘O)",
+    "Analyser un rapport d’événements ZIP (⌘O)"
+  ],
+  "Sorting… %@ %%": [
+    "Sortiere… %@ %%",
+    "Tri… %@ %%"
+  ],
+  "Alarm validation": [
+    "Alarmvalidierung",
+    "Validation des alarmes"
+  ],
+  "%@ of %@ rated": [
+    "%@ von %@ bewertet",
+    "%@ sur %@ évaluées"
+  ],
+  "True alarm": [
+    "True alarm",
+    "Vraie alarme"
+  ],
+  "False alarm": [
+    "False alarm",
+    "Fausse alarme"
+  ],
+  "Skip": [
+    "Überspringen",
+    "Passer"
+  ],
+  "Exit": [
+    "Beenden",
+    "Quitter"
+  ],
+  "Close": [
+    "Schließen",
+    "Fermer"
+  ],
+  "This window closes automatically when sorting is done. Sorting keeps running if you close it earlier.": [
+    "Das Fenster schließt sich nach der Sortierung automatisch. Die Sortierung läuft weiter, wenn Sie es vorher schließen.",
+    "Cette fenêtre se ferme automatiquement à la fin du tri. Le tri continue si vous la fermez avant."
+  ],
+  "Step %@ · %@": [
+    "Schritt %@ · %@",
+    "Étape %@ · %@"
+  ],
+  "ZIP file": [
+    "ZIP-Datei",
+    "Fichier ZIP"
+  ],
+  "No file selected": [
+    "Keine Datei ausgewählt",
+    "Aucun fichier sélectionné"
+  ],
+  "Choose…": [
+    "Auswählen…",
+    "Choisir…"
+  ],
+  "Destination": [
+    "Zielordner",
+    "Destination"
+  ],
+  "Default: next to the ZIP file": [
+    "Standard: neben der ZIP-Datei",
+    "Par défaut : à côté du fichier ZIP"
+  ],
+  "Saves to: %@": [
+    "Speichert in: %@",
+    "Enregistre dans : %@"
+  ],
+  "Progress": [
+    "Fortschritt",
+    "Progression"
+  ],
+  "Log": [
+    "Protokoll",
+    "Journal"
+  ],
+  "Hide log": [
+    "Protokoll ausblenden",
+    "Masquer le journal"
+  ],
+  "Sorting…": [
+    "Sortiere…",
+    "Tri en cours…"
+  ],
+  "Start Sorting": [
+    "Sortierung starten",
+    "Lancer le tri"
+  ],
+  "Open Folder": [
+    "Ordner öffnen",
+    "Ouvrir le dossier"
+  ],
+  "More options": [
+    "Weitere Optionen",
+    "Plus d’options"
+  ],
+  "Ready": [
+    "Bereit",
+    "Prêt"
+  ],
+  "Error": [
+    "Fehler",
+    "Erreur"
+  ],
+  "Done!": [
+    "Fertig!",
+    "Terminé !"
+  ],
+  "Choose the event report ZIP file": [
+    "ZIP-Datei mit Ereignisbericht auswählen",
+    "Choisir le fichier ZIP du rapport d’événements"
+  ],
+  "Choose destination folder": [
+    "Zielordner auswählen",
+    "Choisir le dossier de destination"
+  ],
+  "Reading ZIP contents…": [
+    "Lese Inhalt der ZIP-Datei…",
+    "Lecture du contenu du ZIP…"
+  ],
+  "📦 Reading ZIP contents…": [
+    "📦 Lese Inhalt der ZIP-Datei…",
+    "📦 Lecture du contenu du ZIP…"
+  ],
+  "index.html was not found in the ZIP file.": [
+    "index.html wurde in der ZIP-Datei nicht gefunden.",
+    "index.html est introuvable dans le fichier ZIP."
+  ],
+  "Reading index.html…": [
+    "Lese index.html…",
+    "Lecture de index.html…"
+  ],
+  "📄 Reading %@…": [
+    "📄 Lese %@…",
+    "📄 Lecture de %@…"
+  ],
+  "✅ Found %@ events with video": [
+    "✅ %@ Ereignisse mit Video gefunden",
+    "✅ %@ événements avec vidéo trouvés"
+  ],
+  "⚠️ Could not read start time for %@ events": [
+    "⚠️ Startzeit bei %@ Ereignissen nicht lesbar",
+    "⚠️ Heure de début illisible pour %@ événements"
+  ],
+  "No events with videos found in index.html.": [
+    "Keine Ereignisse mit Videos in index.html gefunden.",
+    "Aucun événement avec vidéo trouvé dans index.html."
+  ],
+  "♻️ Moving existing sorted_videos folder to the Trash": [
+    "♻️ Vorhandener Ordner sorted_videos wird in den Papierkorb verschoben",
+    "♻️ Le dossier sorted_videos existant est placé dans la corbeille"
+  ],
+  "Copying video %@ of %@: %@": [
+    "Kopiere Video %@ von %@: %@",
+    "Copie de la vidéo %@ sur %@ : %@"
+  ],
+  "⚠️ Not found in ZIP: %@": [
+    "⚠️ Nicht in ZIP gefunden: %@",
+    "⚠️ Introuvable dans le ZIP : %@"
+  ],
+  "✅ ZIP file selected: %@": [
+    "✅ ZIP-Datei ausgewählt: %@",
+    "✅ Fichier ZIP sélectionné : %@"
+  ],
+  "✅ Destination folder selected: %@": [
+    "✅ Zielordner ausgewählt: %@",
+    "✅ Dossier de destination sélectionné : %@"
+  ],
+  "🚀 Starting sort…": [
+    "🚀 Starte Sortierung…",
+    "🚀 Démarrage du tri…"
+  ],
+  "✨ Done! Sorted %@ videos:": [
+    "✨ Fertig! %@ Videos sortiert:",
+    "✨ Terminé ! %@ vidéos triées :"
+  ],
+  "Sorted %@ videos into %@ folders": [
+    "%@ Videos in %@ Ordner sortiert",
+    "%@ vidéos triées dans %@ dossiers"
+  ],
+  "❌ Error: %@": [
+    "❌ Fehler: %@",
+    "❌ Erreur : %@"
+  ],
+  "Explorer": [
+    "Explorer",
+    "Explorateur"
+  ],
+  "Name (A–Z)": [
+    "Name (A–Z)",
+    "Nom (A–Z)"
+  ],
+  "Date (newest first)": [
+    "Datum (neueste zuerst)",
+    "Date (plus récentes d’abord)"
+  ],
+  "Date (oldest first)": [
+    "Datum (älteste zuerst)",
+    "Date (plus anciennes d’abord)"
+  ],
+  "Sort by": [
+    "Sortieren nach",
+    "Trier par"
+  ],
+  "Sort: %@": [
+    "Sortieren: %@",
+    "Tri : %@"
+  ],
+  "Parent folder": [
+    "Übergeordneter Ordner",
+    "Dossier parent"
+  ],
+  "Refresh": [
+    "Aktualisieren",
+    "Actualiser"
+  ],
+  "Choose folder…": [
+    "Ordner wählen…",
+    "Choisir un dossier…"
+  ],
+  "Choose a folder for the explorer": [
+    "Ordner für den Explorer auswählen",
+    "Choisir un dossier pour l’explorateur"
+  ],
+  "No folders or videos": [
+    "Keine Ordner oder Videos",
+    "Aucun dossier ni vidéo"
+  ],
+  "Click to play · ⌘/⇧-click to select multiple · drag to move": [
+    "Klicken zum Abspielen · ⌘/⇧-Klick für Mehrfachauswahl · Ziehen zum Verschieben",
+    "Cliquer pour lire · ⌘/⇧-clic pour une sélection multiple · glisser pour déplacer"
+  ],
+  "Modified: %@": [
+    "Geändert: %@",
+    "Modifié : %@"
+  ],
+  "%@ items": [
+    "%@ Objekte",
+    "%@ éléments"
+  ],
+  "Open as Explorer Root": [
+    "Als Explorer-Ordner öffnen",
+    "Ouvrir comme racine de l’explorateur"
+  ],
+  "Create “true alarm” / “false alarm” Folders": [
+    "Ordner „true alarm“ / „false alarm“ anlegen",
+    "Créer les dossiers « true alarm » / « false alarm »"
+  ],
+  "Play": [
+    "Abspielen",
+    "Lire"
+  ],
+  "Mark as True Alarm": [
+    "Als True alarm markieren",
+    "Marquer comme vraie alarme"
+  ],
+  "Mark as False Alarm": [
+    "Als False alarm markieren",
+    "Marquer comme fausse alarme"
+  ],
+  "Mark %@ Videos as True Alarm": [
+    "%@ Videos als True alarm markieren",
+    "Marquer %@ vidéos comme vraies alarmes"
+  ],
+  "Mark %@ Videos as False Alarm": [
+    "%@ Videos als False alarm markieren",
+    "Marquer %@ vidéos comme fausses alarmes"
+  ],
+  "Show in Finder": [
+    "Im Finder zeigen",
+    "Afficher dans le Finder"
+  ],
+  "Close rating tiles": [
+    "Bewertungs-Kacheln schließen",
+    "Fermer les vignettes d’évaluation"
+  ],
+  "Drop videos here": [
+    "Videos hierher ziehen",
+    "Déposez des vidéos ici"
+  ],
+  "Move": [
+    "Verschieben",
+    "Déplacer"
+  ],
+  "Move %@ Items": [
+    "%@ Objekte verschieben",
+    "Déplacer %@ éléments"
+  ],
+  "Move failed": [
+    "Verschieben fehlgeschlagen",
+    "Échec du déplacement"
+  ],
+  "Could not create folder": [
+    "Ordner konnte nicht angelegt werden",
+    "Impossible de créer le dossier"
+  ],
+  "↩︎ Undone: %@": [
+    "↩︎ Rückgängig gemacht: %@",
+    "↩︎ Annulé : %@"
+  ],
+  "No unrated videos in %@": [
+    "Keine unbewerteten Videos in %@",
+    "Aucune vidéo non évaluée dans %@"
+  ],
+  "🎉 All videos rated – open the Report (⌘E) for the results": [
+    "🎉 Alle Videos bewertet – Ergebnisse unter Auswertung (⌘E)",
+    "🎉 Toutes les vidéos sont évaluées – ouvrez le rapport (⌘E) pour les résultats"
+  ],
+  "Video Player": [
+    "Videoplayer",
+    "Lecteur vidéo"
+  ],
+  "Back 5 seconds (J)": [
+    "5 Sekunden zurück (J)",
+    "Reculer de 5 secondes (J)"
+  ],
+  "Previous frame (,)": [
+    "Vorheriges Bild (,)",
+    "Image précédente (,)"
+  ],
+  "Next frame (.)": [
+    "Nächstes Bild (.)",
+    "Image suivante (.)"
+  ],
+  "Forward 5 seconds (L)": [
+    "5 Sekunden vor (L)",
+    "Avancer de 5 secondes (L)"
+  ],
+  "Speed": [
+    "Geschwindigkeit",
+    "Vitesse"
+  ],
+  "Playback speed": [
+    "Wiedergabegeschwindigkeit",
+    "Vitesse de lecture"
+  ],
+  "Loop video": [
+    "Video wiederholen",
+    "Lire en boucle"
+  ],
+  "T true · F false · S skip": [
+    "T true · F false · S überspringen",
+    "T vraie · F fausse · S passer"
+  ],
+  "Drop an MP4 file here": [
+    "MP4-Datei hierher ziehen",
+    "Déposez un fichier MP4 ici"
+  ],
+  "or click a video in the explorer": [
+    "oder im Explorer ein Video anklicken",
+    "ou cliquez sur une vidéo dans l’explorateur"
+  ],
+  "Report": [
+    "Auswertung",
+    "Rapport"
+  ],
+  "By Event Type": [
+    "Nach Ereignistyp",
+    "Par type d’événement"
+  ],
+  "By Camera": [
+    "Nach Kamera",
+    "Par caméra"
+  ],
+  "Event type": [
+    "Ereignistyp",
+    "Type d’événement"
+  ],
+  "Camera": [
+    "Kamera",
+    "Caméra"
+  ],
+  "Cameras": [
+    "Kameras",
+    "Caméras"
+  ],
+  "Total": [
+    "Gesamt",
+    "Total"
+  ],
+  "Unknown": [
+    "Unbekannt",
+    "Inconnue"
+  ],
+  "True": [
+    "True",
+    "Vraies"
+  ],
+  "False": [
+    "False",
+    "Fausses"
+  ],
+  "Unrated": [
+    "Unbewertet",
+    "Non évaluées"
+  ],
+  "Group": [
+    "Gruppe",
+    "Groupe"
+  ],
+  "Videos": [
+    "Videos",
+    "Vidéos"
+  ],
+  "Status": [
+    "Status",
+    "Statut"
+  ],
+  "No folder selected": [
+    "Kein Ordner gewählt",
+    "Aucun dossier sélectionné"
+  ],
+  "Choose Folder…": [
+    "Ordner wählen…",
+    "Choisir un dossier…"
+  ],
+  "Recount": [
+    "Neu zählen",
+    "Recompter"
+  ],
+  "Number of cameras": [
+    "Anzahl Kameras",
+    "Nombre de caméras"
+  ],
+  "Days": [
+    "Tage",
+    "Jours"
+  ],
+  "Period: %@": [
+    "Zeitraum: %@",
+    "Période : %@"
+  ],
+  "Period": [
+    "Zeitraum",
+    "Période"
+  ],
+  "Folder": [
+    "Ordner",
+    "Dossier"
+  ],
+  "Formula": [
+    "Formel",
+    "Formule"
+  ],
+  "Created": [
+    "Erstellt",
+    "Créé le"
+  ],
+  "%@ cameras with events in the report": [
+    "%@ Kameras mit Ereignissen im Bericht",
+    "%@ caméras avec des événements dans le rapport"
+  ],
+  "No camera info found – please enter the number (re-analyzing the ZIP provides it automatically)": [
+    "Keine Kamera-Info gefunden – bitte Anzahl eingeben (erneutes Auswerten der ZIP liefert sie automatisch)",
+    "Aucune info caméra – saisissez le nombre (une nouvelle analyse du ZIP le fournit automatiquement)"
+  ],
+  "No event type folders with videos were found in this folder.": [
+    "In diesem Ordner wurden keine Ereignistyp-Ordner mit Videos gefunden.",
+    "Aucun dossier de type d’événement contenant des vidéos n’a été trouvé dans ce dossier."
+  ],
+  "Choose the folder with sorted videos": [
+    "Ordner mit sortierten Videos auswählen",
+    "Choisir le dossier des vidéos triées"
+  ],
+  "Save report as Excel": [
+    "Auswertung als Excel speichern",
+    "Enregistrer le rapport au format Excel"
+  ],
+  "Save report as PDF": [
+    "Auswertung als PDF speichern",
+    "Enregistrer le rapport au format PDF"
+  ],
+  "Excel export failed: %@": [
+    "Excel-Export fehlgeschlagen: %@",
+    "Échec de l’export Excel : %@"
+  ],
+  "PDF export failed.": [
+    "PDF-Export fehlgeschlagen.",
+    "Échec de l’export PDF."
+  ],
+  "Export PDF…": [
+    "PDF exportieren…",
+    "Exporter en PDF…"
+  ],
+  "Export to Excel…": [
+    "Als Excel exportieren…",
+    "Exporter vers Excel…"
+  ],
+  "False Alarm Report": [
+    "Fehlalarm-Auswertung",
+    "Rapport des fausses alarmes"
+  ],
+  "False Alarms per Camera": [
+    "Fehlalarme pro Kamera",
+    "Fausses alarmes par caméra"
+  ],
+  "False alarm share": [
+    "Fehlalarm-Anteil",
+    "Part de fausses alarmes"
+  ],
+  "False alarm share (rated)": [
+    "Fehlalarm-Anteil (bewertet)",
+    "Part de fausses alarmes (évaluées)"
+  ],
+  "False alarm rate": [
+    "Fehlalarmrate",
+    "Taux de fausses alarmes"
+  ],
+  "False alarm rate (per camera & day)": [
+    "Fehlalarmrate (pro Kamera & Tag)",
+    "Taux de fausses alarmes (par caméra et jour)"
+  ],
+  "False alarms / day": [
+    "Fehlalarme / Tag",
+    "Fausses alarmes / jour"
+  ],
+  "False alarms per day": [
+    "Fehlalarme pro Tag",
+    "Fausses alarmes par jour"
+  ],
+  "Days (from sheet Report)": [
+    "Tage (aus Blatt Report)",
+    "Jours (feuille Report)"
+  ],
+  "False alarm rate = false alarms ÷ (cameras × days)": [
+    "Fehlalarmrate = Fehlalarme ÷ (Kameras × Tage)",
+    "Taux de fausses alarmes = fausses alarmes ÷ (caméras × jours)"
+  ],
+  "False alarms per day = false alarms ÷ days · Total row = false ÷ (cameras × days)": [
+    "Fehlalarme pro Tag = Fehlalarme ÷ Tage · Zeile Gesamt = Fehlalarme ÷ (Kameras × Tage)",
+    "Fausses alarmes par jour = fausses alarmes ÷ jours · Ligne Total = fausses ÷ (caméras × jours)"
+  ],
+  "False alarm rate = false ÷ (cameras × days) · False alarm share = false ÷ (true + false)": [
+    "Fehlalarmrate = False ÷ (Kameras × Tage) · Fehlalarm-Anteil = False ÷ (True + False)",
+    "Taux = fausses ÷ (caméras × jours) · Part = fausses ÷ (vraies + fausses)"
+  ],
+  "False alarms / day = false ÷ days (per camera) · Total row = false ÷ (cameras × days)": [
+    "Fehlalarme / Tag = False ÷ Tage (pro Kamera) · Zeile Gesamt = False ÷ (Kameras × Tage)",
+    "Fausses alarmes / jour = fausses ÷ jours (par caméra) · Ligne Total = fausses ÷ (caméras × jours)"
+  ],
+  "Videos per event type": [
+    "Videos pro Ereignistyp",
+    "Vidéos par type d’événement"
+  ],
+  "Videos per camera": [
+    "Videos pro Kamera",
+    "Vidéos par caméra"
+  ],
+  "Videos per camera (sorted by false alarms)": [
+    "Videos pro Kamera (sortiert nach Fehlalarmen)",
+    "Vidéos par caméra (triées par fausses alarmes)"
+  ],
+  "No camera data for this folder. Analyze the ZIP file again (⌘O) – the camera of each video is stored automatically.": [
+    "Keine Kameradaten für diesen Ordner. Werten Sie die ZIP-Datei erneut aus (⌘O) – die Kamera jedes Videos wird dann automatisch gespeichert.",
+    "Aucune donnée caméra pour ce dossier. Analysez à nouveau le fichier ZIP (⌘O) – la caméra de chaque vidéo est alors enregistrée automatiquement."
+  ],
+  "%@ videos have not been rated yet.": [
+    "%@ Videos sind noch nicht bewertet.",
+    "%@ vidéos ne sont pas encore évaluées."
+  ],
+  "By event type": [
+    "Nach Ereignistyp",
+    "Par type d’événement"
+  ],
+  "By camera": [
+    "Nach Kamera",
+    "Par caméra"
+  ],
+  "Visual": [
+    "Visuell",
+    "Visible"
+  ],
+  "Thermal": [
+    "Thermisch",
+    "Thermique"
+  ],
+  "Tunnel": [
+    "Tunnel",
+    "Tunnel"
+  ],
+  "Outdoor": [
+      "Außerhalb",
+    "Extérieur"
+  ],
+  "Stopped vehicle": [
+    "Stehendes Fahrzeug",
+    "Véhicule arrêté"
+  ],
+  "Queue": [
+    "Stau",
+    "File d’attente"
+  ],
+  "Wrong-way driver": [
+    "Falschfahrer",
+    "Conducteur à contresens"
+  ],
+  "Smoke": [
+    "Rauch",
+    "Fumée"
+  ],
+  "Fire": [
+    "Feuer",
+    "Incendie"
+  ],
+  "Pedestrians": [
+    "Fußgänger",
+    "Piétons"
+  ],
+  "Fallen objects": [
+    "Verlorene Gegenstände",
+    "Objets tombés"
+  ],
+  "Underspeed": [
+    "Unterschreitung der Geschwindigkeit",
+    "Vitesse trop faible"
+  ],
+  "Overspeed": [
+    "Geschwindigkeitsüberschreitung",
+    "Excès de vitesse"
+  ],
+  "OK": [
+    "OK",
+    "OK"
+  ],
+  "Exceeded": [
+    "Überschritten",
+    "Dépassé"
+  ],
+  "No target": [
+    "Kein Sollwert",
+    "Pas d’objectif"
+  ],
+  "Camera type": [
+    "Kameratyp",
+    "Type de caméra"
+  ],
+  "Camera name": [
+    "Kameraname",
+    "Nom de la caméra"
+  ],
+  "e.g. FLIR ITS-Series AI": [
+    "z. B. FLIR ITS-Series AI",
+    "p. ex. FLIR ITS-Series AI"
+  ],
+  "Sensor": [
+    "Sensor",
+    "Capteur"
+  ],
+  "Installation": [
+    "Einsatzort",
+    "Installation"
+  ],
+  "Edit Targets…": [
+    "Sollwerte bearbeiten…",
+    "Modifier les objectifs…"
+  ],
+  "Target": [
+    "Sollwert",
+    "Objectif"
+  ],
+  "Evaluation": [
+    "Bewertung",
+    "Évaluation"
+  ],
+  "Overall evaluation": [
+    "Gesamtbewertung",
+    "Évaluation globale"
+  ],
+  "Target (FA / camera & day)": [
+    "Sollwert (FA / Kamera & Tag)",
+    "Objectif (FA / caméra et jour)"
+  ],
+  "Target false alarm rate (per camera & day)": [
+    "Soll-Fehlalarmrate (pro Kamera & Tag)",
+    "Taux de fausses alarmes cible (par caméra et jour)"
+  ],
+  "Targets: %@": [
+    "Sollwerte: %@",
+    "Objectifs : %@"
+  ],
+  "Default: %@": [
+    "Standard: %@",
+    "Par défaut : %@"
+  ],
+  "none": [
+    "keiner",
+    "aucun"
+  ],
+  "Reset to Defaults": [
+    "Auf Standard zurücksetzen",
+    "Rétablir les valeurs par défaut"
+  ],
+  "Done": [
+    "Fertig",
+    "Terminé"
+  ],
+  "Empty field = no target.": [
+    "Leeres Feld = kein Sollwert.",
+    "Champ vide = pas d’objectif."
+  ],
+  "Fallen objects (visual): with active classification 0.01 (tunnel) / 0.15 (outdoor).": [
+    "Verlorene Gegenstände (visuell): mit aktiver Klassifizierung 0,01 (Tunnel) / 0,15 (außerhalb).",
+    "Objets tombés (visible) : avec classification active 0,01 (tunnel) / 0,15 (extérieur)."
+  ],
+  "Level of Service 3 / 4 are evaluated as Queue.": [
+    "Level of Service 3 / 4 werden als Stau bewertet.",
+    "Les niveaux de service 3 / 4 sont évalués comme file d’attente."
+  ],
+  "No targets defined for these event types.": [
+    "Für diese Ereignistypen sind keine Sollwerte definiert.",
+    "Aucun objectif défini pour ces types d’événements."
+  ],
+  "✅ All %@ event types with a target are within the target false alarm rate.": [
+    "✅ Alle %@ Ereignistypen mit Sollwert liegen innerhalb der Soll-Fehlalarmrate.",
+    "✅ Les %@ types d’événements avec objectif respectent le taux de fausses alarmes cible."
+  ],
+  "❌ %@ of %@ event types exceed the target false alarm rate.": [
+    "❌ %@ von %@ Ereignistypen überschreiten die Soll-Fehlalarmrate.",
+    "❌ %@ types d’événements sur %@ dépassent le taux de fausses alarmes cible."
+  ],
+  "Preliminary – %@ videos are not rated yet.": [
+    "Vorläufig – %@ Videos sind noch nicht bewertet.",
+    "Provisoire – %@ vidéos ne sont pas encore évaluées."
+  ],
+  "Menu": [
+    "Menü",
+    "Menu"
+  ],
+  "Analyze ZIP file, report, alarm validation, language, guide": [
+    "ZIP-Datei auswerten, Auswertung, Alarmvalidierung, Sprache, Anleitung",
+    "Analyser un ZIP, rapport, validation des alarmes, langue, guide"
+  ],
+  "File": [
+    "Ablage",
+    "Fichier"
+  ],
+  "Edit": [
+    "Bearbeiten",
+    "Édition"
+  ],
+  "View": [
+    "Darstellung",
+    "Présentation"
+  ],
+  "Help": [
+    "Hilfe",
+    "Aide"
+  ],
+  "Window": [
+    "Fenster",
+    "Fenêtre"
+  ],
+  "Quit": [
+    "Beenden",
+    "Quitter"
+  ],
+  "Redo": [
+    "Wiederholen",
+    "Rétablir"
+  ],
+  "Cut": [
+    "Ausschneiden",
+    "Couper"
+  ],
+  "Copy": [
+    "Kopieren",
+    "Copier"
+  ],
+  "Paste": [
+    "Einsetzen",
+    "Coller"
+  ],
+  "Select All": [
+    "Alles auswählen",
+    "Tout sélectionner"
+  ],
+  "Reload": [
+    "Neu laden",
+    "Recharger"
+  ],
+  "Toggle Full Screen": [
+    "Vollbild ein/aus",
+    "Plein écran"
+  ],
+  "Zoom In": [
+    "Vergrößern",
+    "Zoom avant"
+  ],
+  "Zoom Out": [
+    "Verkleinern",
+    "Zoom arrière"
+  ],
+  "Actual Size": [
+    "Originalgröße",
+    "Taille réelle"
+  ],
+  "Developer Tools": [
+    "Entwicklerwerkzeuge",
+    "Outils de développement"
+  ],
+  "About False alarm analyzer": [
+    "Über False alarm analyzer",
+    "À propos de False alarm analyzer"
+  ],
+  "Show in Explorer": [
+    "Im Explorer zeigen",
+    "Afficher dans l’Explorateur"
+  ],
+  "Version %@": [
+    "Version %@",
+    "Version %@"
+  ],
+  "Moving existing sorted_videos folder to the Recycle Bin": [
+    "Vorhandener Ordner sorted_videos wird in den Papierkorb verschoben",
+    "Le dossier sorted_videos existant est placé dans la corbeille"
+  ],
+  "Choose a ZIP file first.": [
+    "Bitte zuerst eine ZIP-Datei auswählen.",
+    "Choisissez d’abord un fichier ZIP."
+  ],
+  "Video could not be played: %@": [
+    "Video konnte nicht abgespielt werden: %@",
+    "Impossible de lire la vidéo : %@"
+  ]
+};
+
+  const LANGUAGES = [
+    { code: 'en', name: 'English' },
+    { code: 'de', name: 'Deutsch' },
+    { code: 'fr', name: 'Français' },
+  ];
+
+  let current = 'en';
+
+  function setLanguage(code) { if (LANGUAGES.some(l => l.code === code)) current = code; }
+  function getLanguage() { return current; }
+
+  function tr(key, ...args) {
+    let t = key;
+    if (current !== 'en' && TRANSLATIONS[key]) t = TRANSLATIONS[key][current === 'de' ? 0 : 1];
+    let i = 0;
+    t = t.replace(/%@/g, () => (i < args.length ? String(args[i++]) : ''));
+    return t.replace(/%%/g, '%');
+  }
+
+  const api = { tr, setLanguage, getLanguage, LANGUAGES, TRANSLATIONS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.I18N = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,50 @@
+'use strict';
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+
+const invoke = (ch, ...a) => ipcRenderer.invoke(ch, ...a);
+
+contextBridge.exposeInMainWorld('api', {
+  info: () => invoke('app:info'),
+  getSettings: () => invoke('settings:get'),
+  setSetting: (k, v) => invoke('settings:set', k, v),
+  setMenuState: s => invoke('menu:state', s),
+  log: m => invoke('log', m),
+  openLogs: () => invoke('logs:open'),
+
+  openZip: dir => invoke('dialog:openZip', dir),
+  openFolder: (title, dir) => invoke('dialog:openFolder', title, dir),
+  alert: o => invoke('ui:alert', o),
+  contextMenu: items => invoke('ui:contextMenu', items),
+
+  list: (dir, sort) => invoke('fs:list', dir, sort),
+  isDir: p => invoke('fs:isDir', p),
+  exists: p => invoke('fs:exists', p),
+  parent: p => invoke('fs:parent', p),
+  categoryFor: p => invoke('fs:categoryFor', p),
+  hasClassFolders: p => invoke('fs:hasClassFolders', p),
+  createClassFolders: p => invoke('fs:createClassFolders', p),
+  transfer: (paths, dir) => invoke('fs:transfer', paths, dir),
+  classify: (paths, asTrue) => invoke('fs:classify', paths, asTrue),
+  undo: moves => invoke('fs:undo', moves),
+  unrated: (root, sort) => invoke('fs:unrated', root, sort),
+  ratingCounts: root => invoke('fs:ratingCounts', root),
+  guessFolder: (root, last) => invoke('fs:guessFolder', root, last),
+  join: (base, ...parts) => invoke('fs:pathFor', base, ...parts),
+  showItems: paths => invoke('shell:showItems', paths),
+  openPath: p => invoke('shell:openPath', p),
+
+  startSort: (zip, outputBase) => invoke('sort:start', zip, outputBase),
+  loadReport: dir => invoke('report:load', dir),
+  saveReportSettings: (dir, s) => invoke('report:saveSettings', dir, s),
+  exportExcel: (model, dir) => invoke('export:excel', model, dir),
+  exportPDF: (html, dir) => invoke('export:pdf', html, dir),
+
+  /** Real path of a file dropped from the Finder / File Explorer. */
+  pathForFile: file => { try { return webUtils.getPathForFile(file); } catch (_) { return null; } },
+
+  on: (channel, fn) => {
+    const allowed = ['menu', 'sort:progress', 'sort:log'];
+    if (!allowed.includes(channel)) return;
+    ipcRenderer.on(channel, (_e, ...a) => fn(...a));
+  },
+});

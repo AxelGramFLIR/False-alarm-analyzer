@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:; media-src 'self' file:;">
+  <title>False alarm analyzer</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="header"></header>
+  <div id="ratingBar" hidden></div>
+  <main id="main">
+    <section class="card tile" id="explorerTile"></section>
+    <section class="classify-column" id="classifyColumn" hidden></section>
+    <section class="card tile player-tile" id="playerTile">
+      <div class="tile-head" id="playerHead"></div>
+      <div class="video-wrap" id="videoWrap">
+        <video id="video" controls preload="metadata"></video>
+        <div class="drop-placeholder" id="placeholder"></div>
+      </div>
+      <div class="player-controls" id="playerControls"></div>
+    </section>
+  </main>
+  <div id="banner" class="banner" hidden></div>
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="../shared/i18n.js"></script>
+  <script src="../shared/evaluation.js"></script>
+  <script src="../shared/guide.js"></script>
+  <script src="icons.js"></script>
+  <script src="core.js"></script>
+  <script src="views.js"></script>
+  <script src="sheets.js"></script>
+  <script src="report-view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

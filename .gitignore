@@ -1,0 +1,7 @@
+# Swift build output
+/build/
+AppIcon.iconset/
+# Electron
+electron/node_modules/
+electron/dist/
+.DS_Store

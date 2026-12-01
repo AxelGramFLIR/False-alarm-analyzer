@@ -1,0 +1,102 @@
+{
+  "name": "false-alarm-analyzer",
+  "version": "3.0.0",
+  "description": "Sort, browse and rate event videos from traffic incident detection reports",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/run-tests.js",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "author": "Axel Gram",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "yazl": "^3.3.1"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "productName": "False alarm analyzer",
+  "private": true,
+  "build": {
+    "appId": "com.axelgram.falsealarmanalyzer",
+    "productName": "False alarm analyzer",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "artifactName": "False-alarm-analyzer-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "False alarm analyzer",
+      "artifactName": "False-alarm-analyzer-${version}-Setup.${ext}",
+      "installerLanguages": [
+        "en_US",
+        "de_DE",
+        "fr_FR"
+      ],
+      "multiLanguageInstaller": true
+    },
+    "portable": {
+      "artifactName": "False-alarm-analyzer-${version}-portable.exe"
+    },
+    "dmg": {
+      "title": "False alarm analyzer ${version}"
+    },
+    "asar": true
+  }
+}

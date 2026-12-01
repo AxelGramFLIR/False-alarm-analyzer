@@ -1,0 +1,127 @@
+'use strict';
+// Cross-platform tests (run in CI on Windows and macOS): sorting, classify/undo, report, Excel export.
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const assert = require('assert');
+const yazl = require('yazl');
+const ExcelJS = require('exceljs');
+const i18n = require('../src/shared/i18n');
+const guide = require('../src/shared/guide');
+const ev = require('../src/shared/evaluation');
+const { sortZip, parseEventDate } = require('../src/main/sorter');
+const ops = require('../src/main/fileops');
+const report = require('../src/main/report');
+const { writeExcel } = require('../src/main/excel');
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faa-test-'));
+let passed = 0;
+const ok = (cond, msg) => { assert.ok(cond, msg); passed++; };
+
+function row(start, source, type, video) {
+  const cells = [start, start, 'LOCAL', source, type, 'Richtung:1', '', '', '<img src="images/x.jpg">',
+    `<a href="${video}">video</a>`, ''];
+  return `<tr>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+}
+
+function makeZip(file) {
+  return new Promise(resolve => {
+    const z = new yazl.ZipFile();
+    const rows = [
+      row('19 Nov. 2026\n um\n 14:28:44', 'K106_s', 'Fallen Object', 'videos/a1.mp4'),
+      row('19 Nov. 2026 um 14:02:14', 'K203_s', 'Fallen Object', 'videos/a2.mp4'),
+      row('18 Nov. 2026 um 13:44:29', 'K106_s', 'Stopped Vehicle', 'videos/b1.mp4'),
+      row('12 Nov 2026 at 16:02:03', 'K104_s', 'Underspeed', 'videos/c1.mp4'),
+      row('13 Nov. 2026 um 09:00:00', 'K104_s', 'Level of Service 3', 'videos/missing.mp4'),
+    ];
+    z.addBuffer(Buffer.from(`<html><body><table><tr><th>Startzeit</th></tr>${rows.join('\n')}</table></body></html>`), 'index.html');
+    for (const v of ['a1', 'a2', 'b1', 'c1']) z.addBuffer(Buffer.from(`fake video ${v}`), `videos/${v}.mp4`);
+    z.addBuffer(Buffer.from('img'), 'images/x.jpg');
+    z.end();
+    z.outputStream.pipe(fs.createWriteStream(file)).on('close', resolve);
+  });
+}
+
+(async () => {
+  // --- i18n / guide / evaluation
+  i18n.setLanguage('de');
+  ok(i18n.tr('Copying video %@ of %@: %@', 1, 2, 'x') === 'Kopiere Video 1 von 2: x', 'i18n template');
+  ok(i18n.tr('Sorting… %@ %%', 5) === 'Sortiere… 5 %', 'i18n percent');
+  i18n.setLanguage('en');
+  ok(guide.shortcuts('de', 'win32').list[0].keys === 'Strg+O', 'windows shortcuts');
+  ok(guide.shortcuts('en', 'darwin').list[0].keys === '⌘O', 'mac shortcuts');
+  ok(!JSON.stringify(guide.sections('en', 'win32')).includes('⌘'), 'no ⌘ in Windows guide');
+  ok(ev.incidentFromEventType('Level_of_Service_4') === 'queue', 'LoS -> queue');
+  ok(ev.defaultTarget('fallenObjects', 'outdoor', 'visual') === 0.25, 'target table');
+  ok(parseEventDate('19 Nov. 2026 um 14:28:44').getHours() === 14, 'date parse');
+
+  // --- sorting
+  const zip = path.join(tmp, 'Ereignisbericht.zip');
+  await makeZip(zip);
+  const out = path.join(tmp, 'sorted_videos');
+  const logs = [];
+  const summary = await sortZip({ zip, output: out, log: m => logs.push(m), progress: () => {}, trash: async p => fs.rmSync(p, { recursive: true }), tr: i18n.tr });
+  const counts = Object.fromEntries(summary);
+  ok(counts.Fallen_Object === 2 && counts.Stopped_Vehicle === 1 && counts.Underspeed === 1, 'sort counts');
+  ok(counts.Level_of_Service_3 === 0 && logs.some(l => l.includes('missing.mp4')), 'missing video reported');
+  ok(ops.hasClassFolders(path.join(out, 'Fallen_Object')), 'class folders created');
+  const a1 = path.join(out, 'Fallen_Object', 'a1.mp4');
+  ok(fs.statSync(a1).mtime.getHours() === 14 && fs.statSync(a1).mtime.getMinutes() === 28, 'event time as file date');
+  const info = JSON.parse(fs.readFileSync(path.join(out, 'report_info.json'), 'utf8'));
+  ok(info.sources.length === 3 && info.videos['a1.mp4'].source === 'K106_s', 'report_info.json');
+
+  // sorting again moves the old result to the "trash"
+  await sortZip({ zip, output: out, log: () => {}, progress: () => {}, trash: async p => fs.rmSync(p, { recursive: true }), tr: i18n.tr });
+  ok(fs.existsSync(a1), 'resort');
+
+  // --- explorer listing & rating queue
+  const list = ops.listDir(out, 'name');
+  ok(list.every(e => e.isDir) && list.find(e => e.name === 'Fallen_Object').videoCount === 2, 'listDir');
+  ok(ops.guessFolder(path.join(out, 'Fallen_Object', 'true alarm')) === out, 'guessFolder from class folder');
+  ok(ops.unratedVideos(out, 'name').length === 4, 'unrated queue');
+
+  // --- classify + undo
+  const r1 = ops.classify([a1, path.join(out, 'Stopped_Vehicle', 'b1.mp4')], false);
+  ok(r1.moves.length === 2 && fs.existsSync(path.join(out, 'Fallen_Object', 'false alarm', 'a1.mp4')), 'classify false');
+  const r2 = ops.classify([path.join(out, 'Fallen_Object', 'false alarm', 'a1.mp4')], true);
+  ok(fs.existsSync(path.join(out, 'Fallen_Object', 'true alarm', 'a1.mp4')), 'reclassify false -> true');
+  ops.undo(r2.moves);
+  ok(fs.existsSync(path.join(out, 'Fallen_Object', 'false alarm', 'a1.mp4')), 'undo');
+  ok(ops.ratingCounts(out).rated === 2 && ops.ratingCounts(out).total === 4, 'rating counts');
+  ok(ops.categoryFor(path.join(out, 'Fallen_Object', 'false alarm', 'a1.mp4')) === path.join(out, 'Fallen_Object'), 'categoryFor');
+
+  // transfer with name clash
+  fs.writeFileSync(path.join(out, 'Underspeed', 'true alarm', 'c1.mp4'), 'other');
+  const t = ops.transferAll([path.join(out, 'Underspeed', 'c1.mp4')], path.join(out, 'Underspeed', 'true alarm'));
+  ok(t.moves[0] && path.basename(t.moves[0].to) === 'c1 (2).mp4', 'unique name on clash');
+
+  // --- report
+  const rep = report.loadReport(out);
+  const fo = rep.rows.find(x => x.type === 'Fallen_Object');
+  ok(fo.f === 1 && fo.u === 1 && rep.cameras === 3 && rep.days === 7, 'report rows / cameras / days');
+  ok(rep.hasCameraData && rep.cameraRows.find(c => c.type === 'K104_s').t === 2, 'camera rows incl. duplicate name');
+  report.saveSettings(out, { cameraModel: 'xml2', cameras: 20, days: 7 });
+  ok(report.loadReport(out).settings.cameraModel === 'xml2', 'report settings persisted');
+
+  // --- excel
+  const xlsx = path.join(tmp, 'report.xlsx');
+  const labels = new Proxy({}, { get: (_o, k) => String(k) });
+  await writeExcel({
+    folder: out, periodText: 'p', cameras: 3, days: 7, cameraModel: 'AI', cameraName: 'Test', sensor: 'Visual', site: 'Tunnel',
+    overallText: 'x', hasCameraData: true, totalRate: 0.1,
+    rows: rep.rows.map(x => ({ ...x, rate: x.f / 21, target: 0.05, evaluation: 'ok' })),
+    cameraRows: rep.cameraRows.map(x => ({ ...x, rate: x.f / 7 })), labels,
+  }, xlsx);
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile(xlsx);
+  const ws = wb.getWorksheet('Report');
+  ok(ws.getCell('B4').value === 3 && ws.getCell('G14').value.formula.includes('$B$4*$B$5'), 'excel formulas');
+  ok(wb.worksheets.length === 2 && wb.worksheets[1].getCell('B2').value.formula === 'Report!B5', 'excel camera sheet');
+
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(`✅ ${passed} checks passed (${process.platform})`);
+})().catch(e => {
+  console.error('❌', e);
+  fs.rmSync(tmp, { recursive: true, force: true });
+  process.exit(1);
+});
