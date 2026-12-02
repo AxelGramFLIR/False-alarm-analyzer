@@ -10,6 +10,8 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-02
+
 ### Added
 - **FLUX event reports**: step 1 of “Analyze ZIP File” now asks for the report format – *Cascade* or *FLUX*.
   FLUX reports (`report/index.html`, AVI videos) are read, macOS metadata (`__MACOSX`) is ignored and the camera
@@ -49,5 +51,6 @@ Development history of the native Mac app before the first tagged release:
 - Video player with frame stepping, ±5 s, playback speed and loop.
 - Sorting of Cascade event report ZIP files by event type; app icon; numbered workflow buttons in the header.
 
-[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/releases/tag/v3.0.0
