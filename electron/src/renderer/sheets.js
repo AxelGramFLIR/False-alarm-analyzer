@@ -41,8 +41,17 @@ function renderSorterSheet() {
   const outBase = s.output || (s.zip ? dirOf(s.zip.path) : null);
   const sheet = $('sheet');
   sheet.style.width = '540px';
+  const fmt = s.format || 'cascade';
   sheet.innerHTML = `${sheetHead('zip', T('Analyze ZIP File'))}
     <div class="sheet-body">
+      <div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center">
+        <span class="muted">${esc(T('Report format'))}</span>
+        <div class="segmented" id="srFormat">${[['cascade', 'Cascade'], ['flux', 'FLUX']].map(([v, l]) =>
+          `<button data-v="${v}" class="${v === fmt ? 'on' : ''}" ${s.running ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+        <span></span><span class="caption">${esc(fmt === 'flux'
+          ? T('FLUX: report/index.html, AVI videos are converted to MP4')
+          : T('Cascade: index.html in the ZIP, MP4 videos'))}</span>
+      </div>
       ${stepRow(1, 'zip', T('ZIP file'), s.zip ? base(s.zip.path) : T('No file selected'),
         s.zip ? `${dirOf(s.zip.path)} · ${fmtSize(s.zip.size)}` : '', !!s.zip, 'srZip', s.running)}
       ${stepRow(2, 'folder', T('Destination'), s.output ? base(s.output) : T('Default: next to the ZIP file'),
@@ -88,6 +97,9 @@ function renderSorterSheet() {
     renderSorterSheet();
   };
   $('srStart').onclick = () => startSort();
+  $('srFormat').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { s.format = b.dataset.v; api.setSetting('reportFormat', s.format); renderSorterSheet(); };
+  });
   $('srOpen').onclick = () => api.openPath(s.resultDir);
   $('srHideLog').onclick = () => setShowLog(false);
   $('srMore').onclick = async () => {
@@ -141,7 +153,7 @@ async function startSort() {
   renderHeader();
   if (S.sheet === 'sorter') renderSorterSheet();
   try {
-    const r = await api.startSort(s.zip.path, s.output);
+    const r = await api.startSort(s.zip.path, s.output, s.format || 'cascade');
     const total = r.summary.reduce((a, [, n]) => a + n, 0);
     addSortLog(T('✨ Done! Sorted %@ videos:', total));
     for (const [name, n] of r.summary) addSortLog(`   • ${name}: ${n}`);
@@ -172,7 +184,7 @@ function renderGuideSheet() {
     `<option value="${l.code}" ${l.code === S.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select>`;
   const sheet = $('sheet');
   sheet.style.width = '740px';
-  sheet.innerHTML = `${sheetHead('book', T('False alarm analyzer Guide'), langSelect)}
+  sheet.innerHTML = `${sheetHead('book', T('False alarm analyzer Guide'), `<span class="caption">${esc(T('Version %@', INFO.version))}</span>` + langSelect)}
     <div class="sheet-body" style="height:calc(100vh - 160px)">
       ${secs.map(s => `<div class="card guide-sec"><h3>${icon(GUIDE_ICONS[s.icon] || 'info')}${esc(s.title)}</h3>
         ${s.intro ? `<p>${esc(s.intro)}</p>` : ''}<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}

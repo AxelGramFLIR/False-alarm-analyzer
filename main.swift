@@ -113,17 +113,71 @@ struct VideoEvent {
     let source: String
 }
 
+/// Event report formats: Cascade (index.html in the ZIP root, MP4) and FLUX (report/index.html, AVI).
+enum ReportFormat: String, CaseIterable, Identifiable {
+    case cascade, flux
+    var id: String { rawValue }
+    var title: String { self == .cascade ? "Cascade" : "FLUX" }
+    var hint: String {
+        self == .flux ? tr("FLUX: report/index.html, AVI videos are converted to MP4")
+                      : tr("Cascade: index.html in the ZIP, MP4 videos")
+    }
+}
+
 final class Sorter {
     let zip: URL
     let output: URL
+    let format: ReportFormat
     let log: (String) -> Void
     let progress: (Double, String) -> Void
 
-    init(zip: URL, output: URL, log: @escaping (String) -> Void, progress: @escaping (Double, String) -> Void) {
+    init(zip: URL, output: URL, format: ReportFormat = .cascade,
+         log: @escaping (String) -> Void, progress: @escaping (Double, String) -> Void) {
         self.zip = zip
         self.output = output
+        self.format = format
         self.log = log
         self.progress = progress
+    }
+
+    /// ffmpeg bundled in the app (copied by build.sh) – used to remux FLUX AVI files to MP4.
+    static var ffmpegURL: URL? {
+        if let u = Bundle.main.url(forResource: "ffmpeg", withExtension: nil),
+           FileManager.default.isExecutableFile(atPath: u.path) { return u }
+        return nil
+    }
+
+    private static func isJunk(_ name: String) -> Bool {
+        name.split(separator: "/").contains { $0 == "__MACOSX" || $0.hasPrefix("._") }
+    }
+
+    private static func indexEntry(_ entries: [String], _ format: ReportFormat) -> String? {
+        entries.filter { e in
+            let l = e.lowercased()
+            return format == .flux ? (l == "report/index.html" || l.hasSuffix("/report/index.html"))
+                                   : (l as NSString).lastPathComponent == "index.html"
+        }
+        .min(by: { $0.components(separatedBy: "/").count < $1.components(separatedBy: "/").count })
+    }
+
+    /// "a/report/../videos/x.avi" -> "a/videos/x.avi"
+    private static func resolve(_ dir: String, _ href: String) -> String {
+        var parts = dir.isEmpty ? [] : dir.split(separator: "/").map(String.init)
+        for p in href.split(separator: "/").map(String.init) {
+            if p == ".." { if !parts.isEmpty { parts.removeLast() } } else if p != "." && !p.isEmpty { parts.append(p) }
+        }
+        return parts.joined(separator: "/")
+    }
+
+    private func remux(_ src: URL, _ dest: URL, ffmpeg: URL) -> Bool {
+        let p = Process()
+        p.executableURL = ffmpeg
+        p.arguments = ["-y", "-loglevel", "error", "-fflags", "+genpts", "-i", src.path, "-c", "copy", "-movflags", "+faststart", dest.path]
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        do { try p.run() } catch { return false }
+        p.waitUntilExit()
+        return p.terminationStatus == 0
     }
 
     /// Returns (folder, count) summary.
@@ -134,25 +188,35 @@ final class Sorter {
         log(tr("📦 Reading ZIP contents…"))
         let listing = try runUnzip(["-Z1", zip.path])
         let entries = String(decoding: listing, as: UTF8.self)
-            .split(separator: "\n").map(String.init)
+            .split(separator: "\n").map(String.init).filter { !Sorter.isJunk($0) }
         let entrySet = Set(entries)
+        let other: ReportFormat = format == .flux ? .cascade : .flux
+        let wrongFormat = SortError(message: tr("This does not look like a %@ report. Try “%@” in step 1.", format.title, other.title))
 
-        guard let indexEntry = entries
-            .filter({ ($0 as NSString).lastPathComponent.lowercased() == "index.html" })
-            .min(by: { $0.components(separatedBy: "/").count < $1.components(separatedBy: "/").count })
-        else { throw SortError(message: tr("index.html was not found in the ZIP file.")) }
-        let prefix = String(indexEntry.dropLast("index.html".count))
+        guard let indexEntry = Sorter.indexEntry(entries, format) else {
+            if Sorter.indexEntry(entries, other) != nil { throw wrongFormat }
+            throw SortError(message: tr("index.html was not found in the ZIP file."))
+        }
+        let htmlDir = (indexEntry as NSString).deletingLastPathComponent
 
         progress(0.06, tr("Reading index.html…"))
         log(tr("📄 Reading %@…", indexEntry))
         let htmlData = try runUnzip(["-p", zip.path, Sorter.escapePattern(indexEntry)])
         let html = String(data: htmlData, encoding: .utf8) ?? String(decoding: htmlData, as: UTF8.self)
 
-        let events = Sorter.extractEvents(html)
+        let events = format == .flux ? Sorter.extractFluxEvents(html) : Sorter.extractEvents(html)
         log(tr("✅ Found %@ events with video", "\(events.count)"))
         let dated = events.filter { $0.start != nil }.count
         if dated < events.count { log(tr("⚠️ Could not read start time for %@ events", "\(events.count - dated)")) }
-        guard !events.isEmpty else { throw SortError(message: tr("No events with videos found in index.html.")) }
+        if events.isEmpty {
+            let looksOther = format == .flux ? !Sorter.extractEvents(html).isEmpty : Sorter.indexEntry(entries, .flux) != nil
+            throw looksOther ? wrongFormat : SortError(message: tr("No events with videos found in index.html."))
+        }
+        let ffmpeg = Sorter.ffmpegURL
+        if ffmpeg == nil && events.contains(where: { !$0.video.lowercased().hasSuffix(".mp4") }) {
+            log(tr("⚠️ ffmpeg not available – AVI videos are kept and cannot be played in the app"))
+        }
+        var fileNames: [Int: String] = [:]
 
         if fm.fileExists(atPath: output.path) {
             log(tr("♻️ Moving existing sorted_videos folder to the Trash"))
@@ -169,21 +233,34 @@ final class Sorter {
             try fm.createDirectory(at: folder.appendingPathComponent(trueAlarmFolder), withIntermediateDirectories: true)
             try fm.createDirectory(at: folder.appendingPathComponent(falseAlarmFolder), withIntermediateDirectories: true)
 
-            let fileName = (ev.video as NSString).lastPathComponent
+            let entry = Sorter.resolve(htmlDir, ev.video)
+            var fileName = (entry as NSString).lastPathComponent
             progress(0.1 + 0.9 * Double(i) / Double(events.count),
                      tr("Copying video %@ of %@: %@", "\(i + 1)", "\(events.count)", fileName))
 
-            let entry = prefix + ev.video
             guard entrySet.contains(entry) else {
                 log(tr("⚠️ Not found in ZIP: %@", entry))
                 continue
             }
-            let dest = folder.appendingPathComponent(fileName)
+            var dest = folder.appendingPathComponent(fileName)
             fm.createFile(atPath: dest.path, contents: nil)
             let handle = try FileHandle(forWritingTo: dest)
             defer { try? handle.close() }
             _ = try runUnzip(["-p", zip.path, Sorter.escapePattern(entry)], stdout: handle)
             try? handle.close()
+            if let ffmpeg = ffmpeg, (fileName as NSString).pathExtension.lowercased() != "mp4" {
+                // AVI (FLUX) -> MP4 without re-encoding, so the player can show it
+                let mp4 = dest.deletingPathExtension().appendingPathExtension("mp4")
+                if remux(dest, mp4, ffmpeg: ffmpeg) {
+                    try? fm.removeItem(at: dest)
+                    dest = mp4
+                    fileName = mp4.lastPathComponent
+                } else {
+                    try? fm.removeItem(at: mp4)
+                    log(tr("⚠️ Could not convert %@ to MP4: %@", fileName, "ffmpeg"))
+                }
+            }
+            fileNames[i] = fileName
             if let start = ev.start {
                 // Ereignis-Startzeit als Dateidatum -> Explorer kann nach Ereigniszeit sortieren
                 try? fm.setAttributes([.modificationDate: start, .creationDate: start], ofItemAtPath: dest.path)
@@ -191,17 +268,18 @@ final class Sorter {
             counts[folderName, default: 0] += 1
         }
 
-        writeReportInfo(events)
+        writeReportInfo(events, fileNames: fileNames)
         progress(1.0, tr("Done!"))
         return order.map { ($0, counts[$0] ?? 0) }
     }
 
     /// Metadaten für die Auswertung (Kameras, Zeitraum) neben die sortierten Videos legen.
-    private func writeReportInfo(_ events: [VideoEvent]) {
+    private func writeReportInfo(_ events: [VideoEvent], fileNames: [Int: String]) {
         let iso = ISO8601DateFormatter()
         let dates = events.compactMap { $0.start }
         var info: [String: Any] = [
             "zip": zip.lastPathComponent,
+            "format": format.rawValue,
             "events": events.count,
             "sources": Array(Set(events.map { $0.source }.filter { !$0.isEmpty })).sorted(),
         ]
@@ -210,10 +288,10 @@ final class Sorter {
             info["last"] = iso.string(from: last)
         }
         var videos: [String: [String: String]] = [:]
-        for ev in events {
+        for (i, ev) in events.enumerated() {
             var v = ["source": ev.source, "type": ev.type]
             if let d = ev.start { v["start"] = iso.string(from: d) }
-            videos[(ev.video as NSString).lastPathComponent] = v
+            videos[fileNames[i] ?? (ev.video as NSString).lastPathComponent] = v
         }
         info["videos"] = videos
         if let data = try? JSONSerialization.data(withJSONObject: info, options: [.prettyPrinted, .sortedKeys]) {
@@ -269,28 +347,64 @@ final class Sorter {
     }
 
     /// Parses e.g. "19 Nov. 2026 um 14:28:44" (German) or "19 Nov 2026 at 14:28:44" (English).
+    /// Parses "19 Nov. 2026 um 14:28:44" (Cascade, German), "19 Nov 2026 at 14:28:44" (English)
+    /// or "November 25, 2026 1:43:08 PM" (FLUX).
     static func parseEventDate(_ text: String) -> Date? {
         let t = text.components(separatedBy: .whitespacesAndNewlines).filter { !$0.isEmpty }.joined(separator: " ")
-        let re = try! NSRegularExpression(
-            pattern: "(\\d{1,2})\\.?\\s+([A-Za-zÄäÖöÜü]+)\\.?,?\\s+(\\d{4}),?\\s+(?:um|at)?\\s*(\\d{1,2}):(\\d{2})(?::(\\d{2}))?")
         let ns = t as NSString
-        guard let m = re.firstMatch(in: t, range: NSRange(location: 0, length: ns.length)) else { return nil }
-        func g(_ i: Int) -> String? {
-            let r = m.range(at: i)
-            return r.location == NSNotFound ? nil : ns.substring(with: r)
-        }
         let months = ["jan": 1, "feb": 2, "mär": 3, "mae": 3, "mar": 3, "apr": 4, "mai": 5, "may": 5,
                       "jun": 6, "jul": 7, "aug": 8, "sep": 9, "okt": 10, "oct": 10, "nov": 11, "dez": 12, "dec": 12]
-        guard let monthName = g(2)?.lowercased(),
-              let month = months[String(monthName.prefix(3))] else { return nil }
+        func month(_ s: String?) -> Int? { s.flatMap { months[String($0.lowercased().prefix(3))] } }
+        func match(_ pattern: String) -> ((Int) -> String?)? {
+            let re = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+            guard let m = re.firstMatch(in: t, range: NSRange(location: 0, length: ns.length)) else { return nil }
+            return { i in
+                let r = m.range(at: i)
+                return r.location == NSNotFound ? nil : ns.substring(with: r)
+            }
+        }
         var c = DateComponents()
-        c.day = Int(g(1) ?? "")
-        c.month = month
-        c.year = Int(g(3) ?? "")
-        c.hour = Int(g(4) ?? "")
-        c.minute = Int(g(5) ?? "")
-        c.second = Int(g(6) ?? "0")
+        if let g = match("(\\d{1,2})\\.?\\s+([A-Za-zÄäÖöÜü]+)\\.?,?\\s+(\\d{4}),?\\s+(?:um|at)?\\s*(\\d{1,2}):(\\d{2})(?::(\\d{2}))?"),
+           let mo = month(g(2)) {
+            c.day = Int(g(1) ?? ""); c.month = mo; c.year = Int(g(3) ?? "")
+            c.hour = Int(g(4) ?? ""); c.minute = Int(g(5) ?? ""); c.second = Int(g(6) ?? "0")
+        } else if let g = match("([A-Za-z]+)\\.?\\s+(\\d{1,2}),?\\s+(\\d{4}),?\\s+(?:at\\s+)?(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*(AM|PM)?"),
+                  let mo = month(g(1)) {
+            var h = Int(g(4) ?? "") ?? 0
+            if let ap = g(7)?.uppercased() {
+                if ap == "PM" && h < 12 { h += 12 }
+                if ap == "AM" && h == 12 { h = 0 }
+            }
+            c.day = Int(g(2) ?? ""); c.month = mo; c.year = Int(g(3) ?? "")
+            c.hour = h; c.minute = Int(g(5) ?? ""); c.second = Int(g(6) ?? "0")
+        } else {
+            return nil
+        }
         return Calendar(identifier: .gregorian).date(from: c)
+    }
+
+    /// FLUX: Start time | End time | Event source | Type | Description | Image | Image sequence.
+    /// "539 - ConfigurationName = Default, Spur = 1" -> camera "539".
+    static func extractFluxEvents(_ html: String) -> [VideoEvent] {
+        let ns = html as NSString
+        let rowRe = try! NSRegularExpression(pattern: "<tr[^>]*>(.*?)</tr>", options: [.dotMatchesLineSeparators, .caseInsensitive])
+        let cellRe = try! NSRegularExpression(pattern: "<td[^>]*>(.*?)</td>", options: [.dotMatchesLineSeparators, .caseInsensitive])
+        let hrefRe = try! NSRegularExpression(pattern: "href=[\"']([^\"']*videos/[^\"']+\\.(?:avi|mp4|mov|m4v|mkv))[\"']",
+                                              options: [.caseInsensitive])
+        var events: [VideoEvent] = []
+        for row in rowRe.matches(in: html, range: NSRange(location: 0, length: ns.length)) {
+            let rowStr = ns.substring(with: row.range(at: 1)) as NSString
+            let cells = cellRe.matches(in: rowStr as String, range: NSRange(location: 0, length: rowStr.length))
+                .map { rowStr.substring(with: $0.range(at: 1)) }
+            guard cells.count >= 7 else { continue }
+            let type = stripTags(cells[3])
+            let c6 = cells[6] as NSString
+            guard !type.isEmpty, let m = hrefRe.firstMatch(in: cells[6], range: NSRange(location: 0, length: c6.length)) else { continue }
+            let source = stripTags(cells[2]).components(separatedBy: " - ").first?.trimmingCharacters(in: .whitespaces) ?? ""
+            events.append(VideoEvent(type: type, video: c6.substring(with: m.range(at: 1)),
+                                     start: parseEventDate(stripTags(cells[0])), source: source))
+        }
+        return events
     }
 
     static func extractEvents(_ html: String) -> [VideoEvent] {
@@ -323,6 +437,9 @@ final class Sorter {
 final class SorterModel: ObservableObject {
     @Published var zipURL: URL?
     @Published var outputURL: URL?
+    @Published var format: ReportFormat = ReportFormat(rawValue: UserDefaults.standard.string(forKey: "reportFormat") ?? "") ?? .cascade {
+        didSet { UserDefaults.standard.set(format.rawValue, forKey: "reportFormat") }
+    }
     @Published var progress: Double = 0
     @Published var statusText = tr("Ready")
     @Published var logLines: [String] = []
@@ -387,9 +504,11 @@ final class SorterModel: ObservableObject {
         addLog(tr("🚀 Starting sort…"))
         logger.write("[PROCESS] zip=\(zip.path) output=\(output.path)")
 
+        logger.write("[PROCESS] format=\(format.rawValue) ffmpeg=\(Sorter.ffmpegURL?.path ?? "none")")
         let sorter = Sorter(
             zip: zip,
             output: output,
+            format: format,
             log: { [weak self] line in DispatchQueue.main.async { self?.addLog(line) } },
             progress: { [weak self] value, text in
                 DispatchQueue.main.async {
@@ -780,6 +899,25 @@ struct SorterColumn: View {
 
     var body: some View {
         VStack(spacing: 14) {
+            Card {
+                VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 12) {
+                    Text(tr("Report format")).foregroundStyle(.secondary)
+                    Picker("", selection: $model.format) {
+                        ForEach(ReportFormat.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(width: 170)
+                    .disabled(model.isRunning)
+                    Spacer(minLength: 0)
+                }
+                Text(model.format.hint)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
+                }
+            }
             StepRow(
                 number: 1, icon: "doc.zipper", title: tr("ZIP file"),
                 value: model.zipURL?.lastPathComponent ?? tr("No file selected"),
@@ -922,7 +1060,7 @@ struct SorterColumn: View {
 
 // MARK: - File explorer
 
-let videoExtensions: Set<String> = ["mp4", "m4v", "mov"]
+let videoExtensions: Set<String> = ["mp4", "m4v", "mov", "avi"]
 let trueAlarmFolder = "true alarm"
 let reportInfoFile = "report_info.json"
 let falseAlarmFolder = "false alarm"
@@ -2173,6 +2311,9 @@ final class ReportModel: ObservableObject {
     @Published var cameraName: String = "" { didSet { settingsChanged() } }
     @Published var sensor: SensorType = .visual { didSet { settingsChanged(); targetDrafts = [:] } }
     @Published var site: InstallationSite = .tunnel { didSet { settingsChanged(); targetDrafts = [:] } }
+    @Published var includeCameras: Bool = UserDefaults.standard.object(forKey: "includeCameraReport") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(includeCameras, forKey: "includeCameraReport") }
+    }
     @Published var showTargetEditor = false { didSet { if showTargetEditor { targetDrafts = [:] } } }
     @Published var targetDrafts: [IncidentType: String] = [:]
     @Published private(set) var targetsVersion = 0
@@ -2411,7 +2552,7 @@ final class ReportModel: ObservableObject {
         guard let url = savePanel(tr("Save report as Excel"), ext: "xlsx") else { return }
         do {
             var sheets = [XLSXWriter.Sheet(name: "Report", rows: excelRows(), columnWidths: [26, 12, 12, 12, 10, 22, 30, 24, 16])]
-            if hasCameraData {
+            if hasCameraData && includeCameras {
                 sheets.append(XLSXWriter.Sheet(name: tr("Cameras"), rows: cameraExcelRows(), columnWidths: [20, 12, 12, 12, 10, 22, 28]))
             }
             try XLSXWriter.write(sheets: sheets, to: url)
@@ -2883,6 +3024,10 @@ struct ReportSheet: View {
             }
 
             HStack {
+                Toggle(tr("Include false alarms per camera in export"), isOn: $report.includeCameras)
+                    .toggleStyle(.checkbox)
+                    .disabled(!report.hasCameraData)
+                    .help(tr("Adds the false alarms per camera to the PDF and as a separate Excel sheet"))
                 if let msg = report.message {
                     Text(msg).font(.callout).foregroundStyle(.secondary)
                 }
@@ -3005,7 +3150,7 @@ struct ReportPDFView: View {
                 .foregroundStyle(.secondary)
             ReportChart(rows: report.rows, title: tr("Videos per event type"))
 
-            if report.hasCameraData {
+            if report.hasCameraData && report.includeCameras {
                 section(tr("By camera"))
                 ReportTable(firstColumn: tr("Camera"), rows: report.cameraRows, total: report.totals,
                             rateTitle: tr("False alarms / day"), rate: { report.cameraRate($0.falseCount) },

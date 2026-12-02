@@ -3,7 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const VIDEO_EXT = new Set(['.mp4', '.m4v', '.mov']);
+const VIDEO_EXT = new Set(['.mp4', '.m4v', '.mov', '.avi']);
 const TRUE_ALARM = 'true alarm';
 const FALSE_ALARM = 'false alarm';
 const HIDDEN = new Set(['System Volume Information', '$RECYCLE.BIN', 'desktop.ini', 'Thumbs.db', 'node_modules']);

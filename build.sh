@@ -6,6 +6,11 @@ cd "$(dirname "$0")"
 APP_NAME="False alarm analyzer"
 BUILD_DIR="build"
 APP="$BUILD_DIR/$APP_NAME.app"
+# Single version source for both apps: electron/package.json
+VERSION=$(sed -n 's/^  "version": "\(.*\)",/\1/p' electron/package.json | head -1)
+VERSION=${VERSION:-0.0.0}
+BUILD_NUMBER=$(git rev-list --count HEAD 2>/dev/null || echo 1)
+echo "Building $APP_NAME $VERSION ($BUILD_NUMBER)"
 
 rm -rf "$BUILD_DIR"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -41,9 +46,9 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>3.0</string>
+    <string>__VERSION__</string>
     <key>CFBundleVersion</key>
-    <string>3</string>
+    <string>__BUILD__</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSHighResolutionCapable</key>
@@ -53,6 +58,16 @@ cat > "$APP/Contents/Info.plist" << 'PLIST'
 </dict>
 </plist>
 PLIST
+
+sed -i '' -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD_NUMBER/" "$APP/Contents/Info.plist"
+
+# ffmpeg (from electron/node_modules/ffmpeg-static) remuxes FLUX AVI videos to MP4
+FFMPEG=electron/node_modules/ffmpeg-static/ffmpeg
+if [ -x "$FFMPEG" ]; then
+    cp "$FFMPEG" "$APP/Contents/Resources/ffmpeg"
+else
+    echo "⚠️  ffmpeg not found ($FFMPEG) – run 'npm install' in electron/ to enable FLUX AVI conversion"
+fi
 
 [ -f AppIcon.icns ] || swift make_icon.swift
 cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"

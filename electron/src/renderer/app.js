@@ -68,6 +68,8 @@ async function init() {
   S.sort = SET.explorerSort || 'name';
   S.targets = SET.targets || {};
   S.sorter.status = T('Ready');
+  S.sorter.format = SET.reportFormat || 'cascade';
+  S.includeCameras = SET.includeCameraReport !== false;
   let root = SET.explorerRoot;
   if (!root || !(await api.isDir(root))) root = INFO.downloads;
   S.explorer = newTree(root, 'explorer');

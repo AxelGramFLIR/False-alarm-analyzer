@@ -3,7 +3,7 @@
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VIDEO_RE = /\.(mp4|m4v|mov)$/i;
+const VIDEO_RE = /\.(mp4|m4v|mov|avi)$/i;
 const isVideo = p => VIDEO_RE.test(p || '');
 const TRUE_ALARM = 'true alarm';
 const FALSE_ALARM = 'false alarm';
@@ -83,6 +83,7 @@ const S = {
   sorter: { zip: null, output: null, running: false, progress: 0, status: 'Ready', logs: [], resultDir: null },
   sheet: null,
   report: null,
+  includeCameras: true,
 };
 
 const allTrees = () => [S.explorer, S.trueTree, S.falseTree].filter(Boolean);

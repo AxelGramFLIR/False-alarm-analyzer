@@ -11,6 +11,16 @@ const { sortZip } = require('./sorter');
 const { writeExcel } = require('./excel');
 
 const tr = i18n.tr;
+
+/** Bundled ffmpeg (ffmpeg-static); inside the packaged app it lives in app.asar.unpacked. */
+function ffmpegPath() {
+  try {
+    const p = require('ffmpeg-static');
+    if (!p) return null;
+    const real = p.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+    return fs.existsSync(real) ? real : null;
+  } catch (_) { return null; }
+}
 const isMac = process.platform === 'darwin';
 nativeTheme.themeSource = 'light';
 
@@ -255,11 +265,12 @@ handle('fs:pathFor', (base, ...parts) => path.join(base, ...parts));
 handle('shell:showItems', paths => { if (paths[0]) shell.showItemInFolder(paths[0]); });
 handle('shell:openPath', p => shell.openPath(p));
 
-handle('sort:start', async (zip, outputBase) => {
+handle('sort:start', async (zip, outputBase, format) => {
   const output = path.join(outputBase || path.dirname(zip), 'sorted_videos');
-  log(`[PROCESS] zip=${zip} output=${output}`);
+  const ffmpeg = ffmpegPath();
+  log(`[PROCESS] format=${format} zip=${zip} output=${output} ffmpeg=${ffmpeg || 'none'}`);
   const summary = await sortZip({
-    zip, output, tr,
+    zip, output, tr, format, ffmpeg,
     log: m => { log(`[UI] ${m}`); send('sort:log', m); },
     progress: (value, key, ...args) => send('sort:progress', { value, key, args }),
     trash: p => shell.trashItem(p),

@@ -218,7 +218,11 @@ function renderReportSheet() {
       <div>${segmented('rpGroup', [['eventType', T('By Event Type')], ['camera', T('By Camera')]], r.grouping).replace('class="segmented"', 'class="segmented" style="width:320px"')}</div>
       <div class="card" id="rpContent" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
-    <div class="sheet-foot"><span class="caption" id="rpMsg">${r.message ? esc(T(r.message)) : ''}</span><div class="spacer"></div>
+    <div class="sheet-foot">
+      <label class="check" title="${esc(T('Adds the false alarms per camera to the PDF and as a separate Excel sheet'))}">
+        <input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>
+        ${esc(T('Include false alarms per camera in export'))}</label>
+      <span class="caption ellipsis" id="rpMsg" style="flex:1;min-width:0">${r.message ? esc(T(r.message)) : ''}</span>
       <button class="btn lg" id="rpPdf" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Export PDF…'))}</button>
       <button class="btn primary lg" id="rpXlsx" ${r.rows.length ? '' : 'disabled'}>${icon('export')}${esc(T('Export to Excel…'))}</button></div>
     <div class="popover" id="rpPopover" hidden></div>`;
@@ -247,6 +251,7 @@ function renderReportSheet() {
   };
   $('rpReload').onclick = async () => { await loadReport(r.folder); renderReportSheet(); };
   $('rpTargets').onclick = () => toggleTargetEditor();
+  $('rpIncCam').onchange = e => { S.includeCameras = e.target.checked; api.setSetting('includeCameraReport', S.includeCameras); };
   $('rpXlsx').onclick = () => exportExcel();
   $('rpPdf').onclick = () => exportPDF();
 }
@@ -322,7 +327,8 @@ function excelModel() {
     withEval ? { target: rowTarget(x), evaluation: evaluation(x) } : {});
   return {
     folder: r.folder, periodText: periodText(), cameras: r.cameras, days: r.days, cameraModel: modelTitle(), cameraName: r.cameraName,
-    sensor: T(EVAL.SENSOR_TITLES[r.sensor]), site: T(EVAL.SITE_TITLES[r.site]), overallText: overallText(), hasCameraData: r.hasCameraData,
+    sensor: T(EVAL.SENSOR_TITLES[r.sensor]), site: T(EVAL.SITE_TITLES[r.site]), overallText: overallText(),
+    hasCameraData: r.hasCameraData && S.includeCameras,
     rows: r.rows.map(x => rowModel(x, rate, true)), cameraRows: r.cameraRows.map(x => rowModel(x, cameraRate, false)),
     totalRate: rate(sum(r.rows).f),
     labels: {
@@ -376,7 +382,7 @@ function pdfHTML() {
     <h1>${esc(T('False Alarm Report'))}</h1>
     <div class="meta">${meta.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>
     <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(680)}
-    ${r.hasCameraData ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(680, T('Videos per camera'))}` : ''}
+    ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(680, T('Videos per camera'))}` : ''}
   </body></html>`;
 }
 

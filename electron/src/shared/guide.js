@@ -17,7 +17,8 @@
       "intro": null,
       "items": [
         "Click ① “Analyze ZIP File…” in the header (or {MOD}O).",
-        "Step 1: choose the event report ZIP file (it must contain index.html and the videos folder).",
+        "First choose the report format at the top: “Cascade” (index.html and MP4 videos in the ZIP) or “FLUX” (report/index.html and AVI videos – they are converted to MP4 without quality loss so that they can be played). If the wrong format is selected, the app tells you.",
+        "Step 1: choose the event report ZIP file.",
         "Step 2 (optional): choose a destination folder. By default “sorted_videos” is created next to the ZIP file.",
         "Click “Start Sorting”. A progress bar appears while the videos are copied.",
         "Each event type gets its own folder with the subfolders “true alarm” and “false alarm”. The event start time is set as the file date, and the camera of each video is stored for the report.",
@@ -68,7 +69,7 @@
         "False alarm rate = false alarms ÷ (number of cameras × days). Per camera: false alarms ÷ days.",
         "Number of cameras and days are prefilled from the event report and can be changed. Important: only cameras with events are counted – enter the real number of cameras of the installation.",
         "“Export to Excel…” creates an .xlsx with the sheets “Report” and “Cameras”. The values are formulas, so changing cameras (B4) or days (B5) recalculates everything.",
-        "“Export PDF…” creates a PDF with tables and charts."
+        "“Export PDF…” creates a PDF with tables and charts. The check box “Include false alarms per camera in export” decides whether the camera table is added to the PDF and as a separate Excel sheet."
       ]
     },
     {
@@ -112,7 +113,8 @@
       "intro": null,
       "items": [
         "Klicken Sie im Kopfbereich auf ① „ZIP-Datei auswerten…“ (oder {MOD}O).",
-        "Schritt 1: ZIP-Datei des Ereignisberichts auswählen (sie muss index.html und den Ordner videos enthalten).",
+        "Wählen Sie oben zuerst das Berichtsformat: „Cascade“ (index.html und MP4-Videos in der ZIP) oder „FLUX“ (report/index.html und AVI-Videos – diese werden ohne Qualitätsverlust in MP4 umgewandelt, damit sie abspielbar sind). Bei falscher Auswahl weist die App darauf hin.",
+        "Schritt 1: ZIP-Datei des Ereignisberichts auswählen.",
         "Schritt 2 (optional): Zielordner wählen. Standardmäßig wird „sorted_videos“ neben der ZIP-Datei angelegt.",
         "Klicken Sie auf „Sortierung starten“. Während die Videos kopiert werden, erscheint eine Fortschrittsanzeige.",
         "Jeder Ereignistyp bekommt einen eigenen Ordner mit den Unterordnern „true alarm“ und „false alarm“. Die Startzeit des Ereignisses wird als Dateidatum gesetzt, die Kamera jedes Videos wird für die Auswertung gespeichert.",
@@ -163,7 +165,7 @@
         "Fehlalarmrate = Fehlalarme ÷ (Anzahl Kameras × Tage). Pro Kamera: Fehlalarme ÷ Tage.",
         "Anzahl Kameras und Tage werden aus dem Ereignisbericht vorausgefüllt und können geändert werden. Wichtig: Gezählt werden nur Kameras mit Ereignissen – tragen Sie die tatsächliche Kameraanzahl der Anlage ein.",
         "„Als Excel exportieren…“ erstellt eine .xlsx mit den Blättern „Report“ und „Cameras“. Die Werte sind Formeln – ändern Sie Kameras (B4) oder Tage (B5), wird alles neu berechnet.",
-        "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen."
+        "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen. Mit dem Häkchen „Fehlalarme pro Kamera in den Export aufnehmen“ legen Sie fest, ob die Kamera-Tabelle im PDF und als eigenes Excel-Blatt enthalten ist."
       ]
     },
     {
@@ -207,7 +209,8 @@
       "intro": null,
       "items": [
         "Cliquez sur ① « Analyser un fichier ZIP… » dans l’en-tête (ou {MOD}O).",
-        "Étape 1 : choisissez le fichier ZIP du rapport d’événements (il doit contenir index.html et le dossier videos).",
+        "Choisissez d’abord le format du rapport en haut : « Cascade » (index.html et vidéos MP4 dans le ZIP) ou « FLUX » (report/index.html et vidéos AVI – converties en MP4 sans perte de qualité pour pouvoir être lues). En cas de mauvais choix, l’app vous le signale.",
+        "Étape 1 : choisissez le fichier ZIP du rapport d’événements.",
         "Étape 2 (facultatif) : choisissez un dossier de destination. Par défaut, « sorted_videos » est créé à côté du fichier ZIP.",
         "Cliquez sur « Lancer le tri ». Une barre de progression s’affiche pendant la copie des vidéos.",
         "Chaque type d’événement reçoit son propre dossier avec les sous-dossiers « true alarm » et « false alarm ». L’heure de début de l’événement devient la date du fichier et la caméra de chaque vidéo est enregistrée pour le rapport.",
@@ -258,7 +261,7 @@
         "Taux de fausses alarmes = fausses alarmes ÷ (nombre de caméras × jours). Par caméra : fausses alarmes ÷ jours.",
         "Le nombre de caméras et de jours est prérempli à partir du rapport et peut être modifié. Important : seules les caméras ayant des événements sont comptées – saisissez le nombre réel de caméras de l’installation.",
         "« Exporter vers Excel… » crée un fichier .xlsx avec les feuilles « Report » et « Cameras ». Les valeurs sont des formules : modifier les caméras (B4) ou les jours (B5) recalcule tout.",
-        "« Exporter en PDF… » crée un PDF avec tableaux et graphiques."
+        "« Exporter en PDF… » crée un PDF avec tableaux et graphiques. La case « Inclure les fausses alarmes par caméra dans l’export » détermine si le tableau des caméras figure dans le PDF et comme feuille Excel séparée."
       ]
     },
     {

@@ -2,6 +2,14 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "Report format": ["Berichtsformat", "Format du rapport"],
+  "FLUX: report/index.html, AVI videos are converted to MP4": ["FLUX: report/index.html, AVI-Videos werden in MP4 umgewandelt", "FLUX : report/index.html, les vidéos AVI sont converties en MP4"],
+  "Cascade: index.html in the ZIP, MP4 videos": ["Cascade: index.html in der ZIP, MP4-Videos", "Cascade : index.html dans le ZIP, vidéos MP4"],
+  "This does not look like a %@ report. Try “%@” in step 1.": ["Das sieht nicht nach einem %@-Bericht aus. Wählen Sie oben „%@“.", "Ceci ne ressemble pas à un rapport %@. Essayez « %@ » en haut."],
+  "⚠️ ffmpeg not available – AVI videos are kept and cannot be played in the app": ["⚠️ ffmpeg nicht verfügbar – AVI-Videos bleiben erhalten, können in der App aber nicht abgespielt werden", "⚠️ ffmpeg indisponible – les vidéos AVI sont conservées mais ne peuvent pas être lues dans l’app"],
+  "⚠️ Could not convert %@ to MP4: %@": ["⚠️ %@ konnte nicht in MP4 umgewandelt werden: %@", "⚠️ Impossible de convertir %@ en MP4 : %@"],
+  "Include false alarms per camera in export": ["Fehlalarme pro Kamera in den Export aufnehmen", "Inclure les fausses alarmes par caméra dans l’export"],
+  "Adds the false alarms per camera to the PDF and as a separate Excel sheet": ["Fügt die Fehlalarme pro Kamera dem PDF und als eigenes Excel-Blatt hinzu", "Ajoute les fausses alarmes par caméra au PDF et comme feuille Excel séparée"],
   "Show in File Explorer": ["Im Datei-Explorer zeigen", "Afficher dans l’Explorateur de fichiers"],
   "Analyze ZIP File…": [
     "ZIP-Datei auswerten…",

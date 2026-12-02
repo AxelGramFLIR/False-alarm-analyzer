@@ -9,7 +9,9 @@ const ExcelJS = require('exceljs');
 const i18n = require('../src/shared/i18n');
 const guide = require('../src/shared/guide');
 const ev = require('../src/shared/evaluation');
-const { sortZip, parseEventDate } = require('../src/main/sorter');
+const { sortZip, parseEventDate, extractFluxEvents } = require('../src/main/sorter');
+const { execFileSync } = require('child_process');
+const ffmpeg = require('ffmpeg-static');
 const ops = require('../src/main/fileops');
 const report = require('../src/main/report');
 const { writeExcel } = require('../src/main/excel');
@@ -54,6 +56,49 @@ function makeZip(file) {
   ok(ev.incidentFromEventType('Level_of_Service_4') === 'queue', 'LoS -> queue');
   ok(ev.defaultTarget('fallenObjects', 'outdoor', 'visual') === 0.25, 'target table');
   ok(parseEventDate('19 Nov. 2026 um 14:28:44').getHours() === 14, 'date parse');
+
+  // --- FLUX format
+  const pm = parseEventDate('November 25, 2026 1:43:08 PM');
+  ok(pm && pm.getHours() === 13 && pm.getDate() === 25, 'FLUX date (PM)');
+  ok(parseEventDate('November 25, 2026 12:05:00 AM').getHours() === 0, 'FLUX date (12 AM)');
+  const fluxRow = (start, src, type, vid) => `<tr><td>${start}</td><td>${start}</td><td>${src}</td><td>${type}</td><td>48 km/h</td>
+    <td><a href="../images/x.jpg"><img src="../img/image.png"></a></td><td><a href="../videos/${vid}"><img src="../img/video.png"></a></td></tr>`;
+  const fluxHtml = `<table class="data"><thead><tr><th>Start time</th></tr></thead><tbody>
+    ${fluxRow('November 25, 2026 10:23:05 AM', '539 - ConfigurationName = Default, Spur = 1', 'Underspeed', 'v1.avi')}
+    ${fluxRow('November 26, 2026 2:37:20 PM', '542 - ConfigurationName = Default, Spur = 2', 'Underspeed', 'v2.avi')}
+    ${fluxRow('November 27, 2026 9:00:00 AM', '539 - ConfigurationName = Default, Spur = 1', 'Stopped Vehicle', 'v3.avi')}
+  </tbody></table>`;
+  const fev = extractFluxEvents(fluxHtml);
+  ok(fev.length === 3 && fev[0].source === '539' && fev[0].video === '../videos/v1.avi', 'FLUX table parsing');
+
+  let avi = null;
+  if (ffmpeg && fs.existsSync(ffmpeg)) {
+    avi = path.join(tmp, 'sample.avi');
+    execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=1:size=64x48:rate=10', '-c:v', 'mpeg4', avi]);
+  }
+  const fluxZip = path.join(tmp, 'Reporting - FLUX.zip');
+  await new Promise(resolve => {
+    const z = new yazl.ZipFile();
+    const root = 'Reporting - 20261202T100651/';
+    z.addBuffer(Buffer.from('<meta http-equiv="refresh" content="0;url=report/index.html">'), root + 'index.html');
+    z.addBuffer(Buffer.from(fluxHtml), root + 'report/index.html');
+    for (const v of ['v1', 'v2', 'v3']) z.addBuffer(avi ? fs.readFileSync(avi) : Buffer.from('x'), `${root}videos/${v}.avi`);
+    z.addBuffer(Buffer.from('junk'), `__MACOSX/${root}videos/._v1.avi`);
+    z.end();
+    z.outputStream.pipe(fs.createWriteStream(fluxZip)).on('close', resolve);
+  });
+  const fluxOut = path.join(tmp, 'flux_sorted');
+  const noop = { log: () => {}, progress: () => {}, trash: async p => fs.rmSync(p, { recursive: true }), tr: i18n.tr };
+  await assert.rejects(sortZip({ ...noop, zip: fluxZip, output: fluxOut, format: 'cascade' }), /FLUX/, 'wrong format hint');
+  passed++;
+  const fsum = Object.fromEntries(await sortZip({ ...noop, zip: fluxZip, output: fluxOut, format: 'flux', ffmpeg: avi ? ffmpeg : null }));
+  ok(fsum.Underspeed === 2 && fsum.Stopped_Vehicle === 1, 'FLUX sort counts');
+  const ext = avi ? 'mp4' : 'avi';
+  ok(fs.existsSync(path.join(fluxOut, 'Underspeed', `v1.${ext}`)) && !fs.existsSync(path.join(fluxOut, 'Underspeed', 'v1.avi')) === !!avi,
+    `FLUX video stored as ${ext}`);
+  const finfo = JSON.parse(fs.readFileSync(path.join(fluxOut, 'report_info.json'), 'utf8'));
+  ok(finfo.format === 'flux' && finfo.sources.join() === '539,542' && finfo.videos[`v1.${ext}`].source === '539', 'FLUX report_info');
+  ok(report.loadReport(fluxOut).cameraRows.find(c => c.type === '539').u === 2, 'FLUX camera report');
 
   // --- sorting
   const zip = path.join(tmp, 'Ereignisbericht.zip');

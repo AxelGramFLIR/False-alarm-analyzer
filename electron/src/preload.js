@@ -33,7 +33,7 @@ contextBridge.exposeInMainWorld('api', {
   showItems: paths => invoke('shell:showItems', paths),
   openPath: p => invoke('shell:openPath', p),
 
-  startSort: (zip, outputBase) => invoke('sort:start', zip, outputBase),
+  startSort: (zip, outputBase, format) => invoke('sort:start', zip, outputBase, format),
   loadReport: dir => invoke('report:load', dir),
   saveReportSettings: (dir, s) => invoke('report:saveSettings', dir, s),
   exportExcel: (model, dir) => invoke('export:excel', model, dir),
