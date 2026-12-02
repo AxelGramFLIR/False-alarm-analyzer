@@ -72,6 +72,7 @@ function makeZip(file) {
   ok(fev.length === 3 && fev[0].source === '539' && fev[0].video === '../videos/v1.avi', 'FLUX table parsing');
 
   let avi = null;
+  if (process.env.CI) ok(ffmpeg && fs.existsSync(ffmpeg), 'ffmpeg-static installed (required for release builds)');
   if (ffmpeg && fs.existsSync(ffmpeg)) {
     avi = path.join(tmp, 'sample.avi');
     execFileSync(ffmpeg, ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=1:size=64x48:rate=10', '-c:v', 'mpeg4', avi]);
@@ -164,7 +165,7 @@ function makeZip(file) {
   ok(wb.worksheets.length === 2 && wb.worksheets[1].getCell('B2').value.formula === 'Report!B5', 'excel camera sheet');
 
   fs.rmSync(tmp, { recursive: true, force: true });
-  console.log(`✅ ${passed} checks passed (${process.platform})`);
+  console.log(`✅ ${passed} checks passed (${process.platform}, ffmpeg: ${avi ? 'yes' : 'no'})`);
 })().catch(e => {
   console.error('❌', e);
   fs.rmSync(tmp, { recursive: true, force: true });
