@@ -10,6 +10,8 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-02
+
 ### Added
 - **Settings** (gear button in the header, ⌘, / Ctrl+,): language and **configurable keyboard shortcuts** –
   click a shortcut and press the new keys, reset single shortcuts or all of them. Conflicts are resolved
@@ -66,6 +68,7 @@ Development history of the native Mac app before the first tagged release:
 - Video player with frame stepping, ±5 s, playback speed and loop.
 - Sorting of Cascade event report ZIP files by event type; app icon; numbered workflow buttons in the header.
 
-[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/releases/tag/v3.0.0
