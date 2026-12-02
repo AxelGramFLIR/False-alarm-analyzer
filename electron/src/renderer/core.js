@@ -69,7 +69,7 @@ const S = {
   lang: 'en',
   sort: 'name',
   showLog: false,
-  ratingMode: false,
+  keys: {},
   explorer: null,
   trueTree: null,
   falseTree: null,
@@ -152,7 +152,7 @@ async function reloadAll() {
   await Promise.all(allTrees().map(reloadTree));
   allTrees().forEach(renderTree);
   renderClassifyCounts();
-  if (S.ratingMode) renderRatingBar();
+  renderValidateBar();
 }
 
 async function setExplorerRoot(dir) {
@@ -340,45 +340,34 @@ function nextAfter(cur, queue) {
   return i > 0 ? queue[0] : null;
 }
 
+/** Makes sure the explorer shows `root` (so that revealed videos are visible). */
+async function ensureExplorerShows(root) {
+  if (!same(root, S.explorer.root) && !isUnder(root, S.explorer.root)) await setExplorerRoot(root);
+}
+
+/** T / F: rate the current video and continue with the next unrated one. */
 async function rateCurrent(asTrue) {
   const cur = currentVideo();
-  if (!cur) return;
+  if (!cur) { await skipCurrent(); return; }
   const root = await ratingRoot();
   const next = nextAfter(cur, await api.unrated(root, S.sort));
   await classify([cur], asTrue, { restore: false });
-  if (next && !same(next, cur)) await reveal(next);
-  else await allRated(root);
+  if (next && !same(next, cur)) { await ensureExplorerShows(root); await reveal(next); } else await allRated(root);
 }
 
+/** S: next unrated video (also starts the validation when nothing is selected). */
 async function skipCurrent() {
   const root = await ratingRoot();
-  const next = nextAfter(currentVideo(), await api.unrated(root, S.sort));
-  if (next) await reveal(next); else await allRated(root);
+  const queue = await api.unrated(root, S.sort);
+  if (!queue.length) { banner(T('No unrated videos in %@', base(root))); return; }
+  const next = nextAfter(currentVideo(), queue);
+  if (next) { await ensureExplorerShows(root); await reveal(next); } else await allRated(root);
 }
 
 async function allRated(root) {
   if ((await api.unrated(root, S.sort)).length === 0) {
-    banner(T('🎉 All videos rated – open the Report (⌘E) for the results'));
-    setRatingMode(false);
+    banner(T('🎉 All videos rated – open the Report (⌘E) for the results').replace(/\(.*?\)/, `(${keyLabel('report')})`));
   }
-}
-
-function setRatingMode(on) {
-  S.ratingMode = on;
-  api.setMenuState({ ratingMode: on });
-  renderHeader();
-  renderRatingBar();
-}
-
-async function toggleRatingMode() {
-  if (S.ratingMode) { setRatingMode(false); return; }
-  const root = await ratingRoot();
-  const queue = await api.unrated(root, S.sort);
-  if (!queue.length) { banner(T('No unrated videos in %@', base(root))); return; }
-  if (!same(root, S.explorer.root) && !isUnder(root, S.explorer.root)) await setExplorerRoot(root);
-  setRatingMode(true);
-  const cur = currentVideo();
-  await reveal(cur && queue.some(q => same(q, cur)) ? cur : queue[0]);
 }
 
 // ---------------------------------------------------------------- keyboard navigation

@@ -3,7 +3,6 @@
 
 function renderAll() {
   renderHeader();
-  renderRatingBar();
   renderExplorer();
   renderClassify();
   renderPlayerHead();
@@ -11,7 +10,24 @@ function renderAll() {
   if (S.sheet) renderSheet();
 }
 
+/** In-window actions (menu actions are triggered by the menu accelerators). */
+const KEY_ACTIONS = {
+  rateTrue: () => rateCurrent(true),
+  rateFalse: () => rateCurrent(false),
+  skip: () => skipCurrent(),
+  playPause: () => togglePlay(),
+  back5: () => jump(-5),
+  fwd5: () => jump(5),
+  frameBack: () => stepFrame(-1),
+  frameFwd: () => stepFrame(1),
+  prev: () => moveSelection(-1),
+  next: () => moveSelection(1),
+  collapse: () => expandOrCollapse(false),
+  expand: () => expandOrCollapse(true),
+};
+
 function onKey(e) {
+  if (handleRecordingKey(e)) return;
   if (S.sheet) {
     if (e.key === 'Escape') {
       const pop = $('rpPopover');
@@ -21,25 +37,12 @@ function onKey(e) {
   }
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
-  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  const actions = {
-    ArrowDown: () => moveSelection(1),
-    ArrowUp: () => moveSelection(-1),
-    ArrowRight: () => expandOrCollapse(true),
-    ArrowLeft: () => expandOrCollapse(false),
-    ' ': () => togglePlay(),
-    t: () => rateCurrent(true),
-    f: () => rateCurrent(false),
-    s: () => skipCurrent(),
-    ',': () => stepFrame(-1),
-    '.': () => stepFrame(1),
-    j: () => jump(-5),
-    l: () => jump(5),
-  };
-  if (!actions[k]) return;
+  const acc = KEYS.fromEvent(e, INFO.platform);
+  if (!acc) return;
+  const id = Object.keys(KEY_ACTIONS).find(k => S.keys[k] && KEYS.normalize(S.keys[k]) === acc);
+  if (!id) return;
   e.preventDefault();
-  actions[k]();
+  KEY_ACTIONS[id]();
 }
 
 function onMenu(action) {
@@ -48,7 +51,7 @@ function onMenu(action) {
     analyze: () => openSheet('sorter'),
     report: () => openReport(),
     guide: () => openSheet('guide'),
-    toggleValidation: () => toggleRatingMode(),
+    settings: () => openSheet('settings'),
     rateTrue: () => rateCurrent(true),
     rateFalse: () => rateCurrent(false),
     skip: () => skipCurrent(),
@@ -67,6 +70,7 @@ async function init() {
   document.documentElement.lang = S.lang;
   S.sort = SET.explorerSort || 'name';
   S.targets = SET.targets || {};
+  S.keys = KEYS.resolve(SET.keybindings, INFO.platform);
   S.sorter.status = T('Ready');
   S.sorter.format = SET.reportFormat || 'cascade';
   S.includeCameras = SET.includeCameraReport !== false;

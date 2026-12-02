@@ -9,7 +9,6 @@
 </head>
 <body>
   <header id="header"></header>
-  <div id="ratingBar" hidden></div>
   <main id="main">
     <section class="card tile" id="explorerTile"></section>
     <section class="classify-column" id="classifyColumn" hidden></section>
@@ -19,6 +18,7 @@
         <video id="video" controls preload="metadata"></video>
         <div class="drop-placeholder" id="placeholder"></div>
       </div>
+      <div class="validate-bar" id="validateBar"></div>
       <div class="player-controls" id="playerControls"></div>
     </section>
   </main>
@@ -30,6 +30,7 @@
   <script src="../shared/i18n.js"></script>
   <script src="../shared/evaluation.js"></script>
   <script src="../shared/guide.js"></script>
+  <script src="../shared/keybindings.js"></script>
   <script src="icons.js"></script>
   <script src="core.js"></script>
   <script src="views.js"></script>

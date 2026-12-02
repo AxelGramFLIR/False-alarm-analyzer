@@ -14,7 +14,7 @@ Available in English, German and French, for **Windows and macOS**.
 | Folder | Content |
 |---|---|
 | [`electron/`](electron) | **Windows + macOS app** (Electron) – the version published as release |
-| repository root (`*.swift`, `build.sh`) | Native macOS app (SwiftUI) with the same features |
+| repository root (`*.swift`, `build.sh`) | Native macOS app (SwiftUI) – legacy, feature level 3.1 (no settings / configurable shortcuts) |
 
 ## Installation
 
@@ -34,12 +34,15 @@ The app is not code-signed. **Windows:** SmartScreen → “More info” → “
 
 ## Workflow
 
-1. **① Analyze ZIP File** – choose the report format, the ZIP file and (optionally) the destination folder.
-   Every event type gets a folder with the subfolders `true alarm` and `false alarm`.
-2. **② Alarm Validation** – unrated videos play one after another; rate them with **T** (true) / **F** (false),
-   **S** skips, ⌘Z / Ctrl+Z undoes. Videos can also be dragged into the true/false tiles.
-3. **③ Report** – false alarm rate per event type and per camera, evaluation against the target values,
-   Excel and PDF export (check box: include false alarms per camera).
+1. **Analyze ZIP File…** (button at the top of the explorer) – choose the report format, the ZIP file and
+   (optionally) the destination folder. Every event type gets a folder with the subfolders `true alarm` and `false alarm`.
+2. **Rate the videos** – below the video player are the buttons **True alarm** / **False alarm** / **Skip** with the
+   progress (“51 of 77 rated”). Keys **T** / **F** / **S**; the next unrated video starts automatically,
+   ⌘Z / Ctrl+Z undoes. Videos can also be dragged into the true/false tiles.
+3. **Report…** (button in the header) – false alarm rate per event type and per camera, evaluation against the
+   target values, Excel and PDF export (check box: include false alarms per camera).
+
+The header also contains the language (globe), **settings** (gear) and the user guide (?).
 
 ### Supported report formats
 
@@ -56,14 +59,18 @@ If the wrong format is selected, the app says so. FLUX cameras are taken from th
 | Action | macOS | Windows |
 |---|---|---|
 | Analyze ZIP file | ⌘O | Ctrl+O |
-| Alarm validation start / stop | ⌘R | Ctrl+R |
 | Report | ⌘E | Ctrl+E |
 | Undo | ⌘Z | Ctrl+Z |
 | Mark true / false alarm, skip | T / F / S | T / F / S |
 | Play / pause · frame · ±5 s | Space · , / . · J / L | Space · , / . · J / L |
 | Multiple selection | ⌘-click / ⇧-click | Ctrl-click / Shift-click |
 | Show log | ⇧⌘L | Ctrl+Shift+L |
+| Settings | ⌘, | Ctrl+, |
 | User guide | ⌘? | F1 |
+
+All shortcuts (except multiple selection) can be changed under **Settings → Keyboard shortcuts**:
+click a shortcut and press the new keys (Esc cancels, Backspace removes). Menu shortcuts need ⌘/Ctrl, Alt or a
+function key; a key that is already in use is moved to the new action.
 
 Logs: `~/.video_sorter_logs` (Windows: `C:\Users\<name>\.video_sorter_logs`), Help → Open Debug Logs.
 

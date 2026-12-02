@@ -5,6 +5,7 @@ const os = require('os');
 const path = require('path');
 const i18n = require('../shared/i18n');
 const guide = require('../shared/guide');
+const KEYS = require('../shared/keybindings');
 const ops = require('./fileops');
 const report = require('./report');
 const { sortZip } = require('./sorter');
@@ -55,7 +56,7 @@ i18n.setLanguage(settings.language);
 
 // ---------------------------------------------------------------- window
 let win = null;
-const menuState = { ratingMode: false, showLog: false };
+const menuState = { showLog: false, recording: false };
 
 function send(channel, ...args) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, ...args);
@@ -64,6 +65,10 @@ const action = name => () => send('menu', name);
 
 function buildMenu() {
   const t = guide.terms(settings.language, process.platform);
+  const kb = KEYS.resolve(settings.keybindings, process.platform);
+  // While a shortcut is being recorded in the settings, menu accelerators must not fire.
+  const acc = id => (menuState.recording || !kb[id] ? undefined : kb[id]);
+  const hint = id => (kb[id] ? `  (${KEYS.format(kb[id], process.platform, settings.language)})` : '');
   const template = [];
   if (isMac) {
     template.push({
@@ -82,17 +87,17 @@ function buildMenu() {
   template.push({
     label: t.FILE,
     submenu: [
-      { label: tr('Analyze ZIP File…'), accelerator: 'CmdOrCtrl+O', click: action('analyze') },
-      { label: tr('Start Alarm Validation'), accelerator: 'CmdOrCtrl+R', click: action('toggleValidation'), visible: !menuState.ratingMode },
-      { label: tr('Stop Alarm Validation'), accelerator: 'CmdOrCtrl+R', click: action('toggleValidation'), visible: menuState.ratingMode },
-      { label: tr('Report (Excel)…'), accelerator: 'CmdOrCtrl+E', click: action('report') },
+      { label: tr('Analyze ZIP File…'), accelerator: acc('analyze'), click: action('analyze') },
+      { label: tr('Report (Excel)…'), accelerator: acc('report'), click: action('report') },
+      { type: 'separator' },
+      { label: tr('Settings…'), accelerator: acc('settings'), click: action('settings') },
       ...(isMac ? [] : [{ type: 'separator' }, { role: 'quit', label: tr('Quit') }]),
     ],
   });
   template.push({
     label: t.EDIT,
     submenu: [
-      { label: tr('Undo'), accelerator: 'CmdOrCtrl+Z', click: action('undo') },
+      { label: tr('Undo'), accelerator: acc('undo'), click: action('undo') },
       { type: 'separator' },
       { role: 'cut', label: tr('Cut') },
       { role: 'copy', label: tr('Copy') },
@@ -103,9 +108,9 @@ function buildMenu() {
   template.push({
     label: tr('Validation'),
     submenu: [
-      { label: tr('Mark as True Alarm (T)'), click: action('rateTrue') },
-      { label: tr('Mark as False Alarm (F)'), click: action('rateFalse') },
-      { label: tr('Skip (S)'), click: action('skip') },
+      { label: tr('Mark as True Alarm') + hint('rateTrue'), click: action('rateTrue') },
+      { label: tr('Mark as False Alarm') + hint('rateFalse'), click: action('rateFalse') },
+      { label: tr('Skip / next unrated video') + hint('skip'), click: action('skip') },
     ],
   });
   template.push({
@@ -117,7 +122,7 @@ function buildMenu() {
           label: l.name, type: 'radio', checked: settings.language === l.code, click: () => send('menu', `language:${l.code}`),
         })),
       },
-      { label: tr('Show Log'), type: 'checkbox', checked: menuState.showLog, accelerator: 'CmdOrCtrl+Shift+L', click: action('toggleLog') },
+      { label: tr('Show Log'), type: 'checkbox', checked: menuState.showLog, accelerator: acc('toggleLog'), click: action('toggleLog') },
       { type: 'separator' },
       { role: 'resetZoom', label: tr('Actual Size') },
       { role: 'zoomIn', label: tr('Zoom In') },
@@ -132,7 +137,7 @@ function buildMenu() {
     role: 'help',
     label: t.HELP,
     submenu: [
-      { label: tr('False alarm analyzer Guide'), accelerator: isMac ? 'Command+Shift+/' : 'F1', click: action('guide') },
+      { label: tr('False alarm analyzer Guide'), accelerator: acc('guide'), click: action('guide') },
       { type: 'separator' },
       { label: tr('Open Debug Logs'), click: () => openLogs() },
       ...(isMac ? [] : [{ type: 'separator' }, { label: tr('About False alarm analyzer'), click: showAbout }]),
@@ -206,6 +211,7 @@ handle('settings:set', (key, value) => {
   settings[key] = value;
   saveSettings();
   if (key === 'language') { i18n.setLanguage(value); buildMenu(); log(`[LANG] ${value}`); }
+  if (key === 'keybindings') { buildMenu(); log(`[KEYS] ${JSON.stringify(value)}`); }
   return true;
 });
 handle('menu:state', state => { Object.assign(menuState, state); buildMenu(); return true; });

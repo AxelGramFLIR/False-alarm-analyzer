@@ -1,30 +1,40 @@
 'use strict';
 /* Main window views: header, validation bar, explorer / classification trees, video player. */
 
+// ---------------------------------------------------------------- keyboard shortcut labels
+/** Formatted shortcut of an action, e.g. "⌘E" / "Strg+E" / "T". */
+const keyLabel = id => KEYS.format(S.keys[id], INFO.platform, S.lang);
+const withKey = (text, id) => (S.keys[id] ? `${text} (${keyLabel(id)})` : text);
+
 // ---------------------------------------------------------------- header
 function renderHeader() {
-  const s = S.sorter;
-  const step1 = s.running ? T('Sorting… %@ %%', Math.round(s.progress * 100)) : T('Analyze ZIP File…');
   $('header').innerHTML = `
     <div class="brand">${icon('film', 'logo')}
       <div><h1>False alarm analyzer</h1><p>${esc(T('Sort, browse and rate event videos'))}</p></div></div>
     <div class="vsep"></div>
-    <button class="step-btn ${s.running ? 'active' : ''}" id="hStep1" title="${esc(T('Analyze an event report ZIP file (⌘O)'))}">
-      <span class="n">1</span>${icon('zip')}<span class="num">${esc(step1)}</span></button>
-    <button class="step-btn ${S.ratingMode ? 'active' : ''}" id="hStep2"
-      title="${esc(T('Review unrated videos one after another and classify them with T / F (⌘R)'))}">
-      <span class="n">2</span>${icon(S.ratingMode ? 'stop' : 'checklist')}
-      <span>${esc(S.ratingMode ? T('Stop Validation') : T('Alarm Validation'))}</span></button>
-    <button class="step-btn" id="hStep3" title="${esc(T('True/false summary and false alarm rate, Excel export (⌘E)'))}">
-      <span class="n">3</span>${icon('table')}<span>${esc(T('Report…'))}</span></button>
+    <button class="step-btn" id="hReport" title="${esc(withKey(T('True/false summary and false alarm rate, Excel export'), 'report'))}">
+      ${icon('table')}<span>${esc(T('Report…'))}</span></button>
     <div class="spacer"></div>
     <button class="head-icon" id="hLang" title="${esc(T('Language'))}">${icon('globe')}<span>${S.lang.toUpperCase()}</span></button>
-    <button class="head-icon" id="hHelp" title="${esc(T('Open the user guide (⌘?)'))}">${icon('help', 'lg')}</button>`;
-  $('hStep1').onclick = () => openSheet('sorter');
-  $('hStep2').onclick = () => toggleRatingMode();
-  $('hStep3').onclick = () => openReport();
+    <button class="head-icon" id="hSettings" title="${esc(withKey(T('Settings'), 'settings'))}">${icon('gear', 'lg')}</button>
+    <button class="head-icon" id="hHelp" title="${esc(withKey(T('User Guide'), 'guide'))}">${icon('help', 'lg')}</button>`;
+  $('hReport').onclick = () => openReport();
+  $('hSettings').onclick = () => openSheet('settings');
   $('hHelp').onclick = () => openSheet('guide');
   $('hLang').onclick = () => chooseLanguage();
+}
+
+/** Analyze button in the explorer tile – shows the progress while a ZIP file is sorted. */
+function renderAnalyzeButton() {
+  const el = $('exAnalyze');
+  if (!el) return;
+  const s = S.sorter;
+  el.classList.toggle('running', s.running);
+  el.innerHTML = s.running
+    ? `<span class="spinner"></span><span class="num">${esc(T('Sorting… %@ %%', Math.round(s.progress * 100)))}</span>
+       <span class="analyze-progress" style="width:${s.progress * 100}%"></span>`
+    : `${icon('zip')}<span>${esc(T('Analyze ZIP File…'))}</span>`;
+  el.title = withKey(T('Analyze an event report ZIP file'), 'analyze');
 }
 
 async function chooseLanguage() {
@@ -42,23 +52,29 @@ async function setLanguage(code) {
   banner('🌐 ' + I18N.LANGUAGES.find(l => l.code === code).name);
 }
 
-// ---------------------------------------------------------------- validation bar
-async function renderRatingBar() {
-  const bar = $('ratingBar');
-  if (!S.ratingMode) { bar.hidden = true; return; }
-  const c = await api.ratingCounts(await ratingRoot());
+// ---------------------------------------------------------------- validation (below the video)
+async function renderValidateBar() {
+  const bar = $('validateBar');
+  if (!bar || !S.explorer) return;
+  const root = await ratingRoot();
+  const c = await api.ratingCounts(root);
+  const cur = currentVideo();
   const pct = c.total ? (100 * c.rated) / c.total : 0;
-  const key = (k, text) => `<span class="keyhint"><span class="key">${esc(k)}</span>${esc(text)}</span>`;
-  bar.hidden = false;
+  const btn = (id, cls, ic, text, action) =>
+    `<button class="btn validate ${cls}" id="${id}" ${!c.total ? 'disabled' : ''} title="${esc(withKey(text, action))}">
+       ${icon(ic)}<span>${esc(text)}</span>${S.keys[action] ? `<span class="key">${esc(keyLabel(action))}</span>` : ''}</button>`;
   bar.innerHTML = `
-    <span style="color:var(--orange)">${icon('checklist', 'lg')}</span>
-    <span class="title">${esc(T('Alarm validation'))}</span>
-    <div class="progress"><div style="width:${pct}%"></div></div>
-    <span class="muted num">${esc(T('%@ of %@ rated', c.rated, c.total))}</span>
+    ${btn('vbTrue', 'true', 'check', T('True alarm'), 'rateTrue')}
+    ${btn('vbFalse', 'false', 'xcircle', T('False alarm'), 'rateFalse')}
+    ${btn('vbSkip', '', 'chevronsRight', cur ? T('Skip') : T('Next unrated video'), 'skip')}
     <div class="spacer"></div>
-    ${key('T', T('True alarm'))}${key('F', T('False alarm'))}${key('S', T('Skip'))}${key(T('⌘Z').replace(/^\s+/, ''), T('Undo'))}
-    <button class="btn" id="rbExit">${esc(T('Exit'))}</button>`;
-  $('rbExit').onclick = () => setRatingMode(false);
+    ${c.total ? `<div class="vb-progress" title="${esc(root)}">
+      <span class="muted num">${esc(T('%@ of %@ rated', c.rated, c.total))}</span>
+      <div class="progress" style="width:160px"><div style="width:${pct}%"></div></div></div>`
+      : `<span class="caption">${esc(T('Analyze a ZIP file to start the validation'))}</span>`}`;
+  $('vbTrue').onclick = () => rateCurrent(true);
+  $('vbFalse').onclick = () => rateCurrent(false);
+  $('vbSkip').onclick = () => skipCurrent();
 }
 
 // ---------------------------------------------------------------- explorer tile
@@ -66,6 +82,7 @@ function renderExplorer() {
   const tree = S.explorer;
   const sortTitle = { name: 'Name (A–Z)', newest: 'Date (newest first)', oldest: 'Date (oldest first)' }[S.sort];
   $('explorerTile').innerHTML = `
+    <button class="btn primary lg analyze-btn" id="exAnalyze"></button>
     <div class="tile-head"><h2>${esc(T('Explorer'))}</h2><div class="spacer"></div>
       <button class="icon-btn" id="exSort" title="${esc(T('Sort: %@', T(sortTitle)))}">${icon('sort')}</button>
       <button class="icon-btn" id="exUp" title="${esc(T('Parent folder'))}">${icon('up')}</button>
@@ -74,6 +91,8 @@ function renderExplorer() {
     <div class="root-line" title="${esc(tree.root)}">${icon('folderFill')}<span class="ellipsis">${esc(base(tree.root) || tree.root)}</span></div>
     <div class="tree" id="exTree" tabindex="0"></div>
     <div class="caption">${esc(T('Click to play · ⌘/⇧-click to select multiple · drag to move'))}</div>`;
+  $('exAnalyze').onclick = () => openSheet('sorter');
+  renderAnalyzeButton();
   $('exSort').onclick = async () => {
     const items = [['name', 'Name (A–Z)'], ['newest', 'Date (newest first)'], ['oldest', 'Date (oldest first)']]
       .map(([id, l]) => ({ id, label: T(l), type: 'radio', checked: S.sort === id }));
@@ -317,21 +336,22 @@ function renderPlayerHead() {
   $('videoWrap').classList.toggle('playing', !!cur);
   $('placeholder').innerHTML = `${icon('playRect', 'xl')}<div class="t1">${esc(T('Drop an MP4 file here'))}</div>
     <div>${esc(T('or click a video in the explorer'))}</div>`;
+  renderValidateBar();
 }
 
 function renderPlayerControls() {
   const rates = [0.25, 0.5, 1, 1.5, 2, 4];
   $('playerControls').innerHTML = `
-    <button class="icon-btn" id="pcBack" title="${esc(T('Back 5 seconds (J)'))}">${icon('back5')}</button>
-    <button class="icon-btn" id="pcPrev" title="${esc(T('Previous frame (,)'))}">${icon('frameBack')}</button>
-    <button class="icon-btn" id="pcNext" title="${esc(T('Next frame (.)'))}">${icon('frameFwd')}</button>
-    <button class="icon-btn" id="pcFwd" title="${esc(T('Forward 5 seconds (L)'))}">${icon('fwd5')}</button>
+    <button class="icon-btn" id="pcBack" title="${esc(withKey(T('Back 5 seconds'), 'back5'))}">${icon('back5')}</button>
+    <button class="icon-btn" id="pcPrev" title="${esc(withKey(T('Previous frame'), 'frameBack'))}">${icon('frameBack')}</button>
+    <button class="icon-btn" id="pcNext" title="${esc(withKey(T('Next frame'), 'frameFwd'))}">${icon('frameFwd')}</button>
+    <button class="icon-btn" id="pcFwd" title="${esc(withKey(T('Forward 5 seconds'), 'fwd5'))}">${icon('fwd5')}</button>
     <span class="vsep2"></span>
     <span title="${esc(T('Playback speed'))}" style="display:inline-flex;align-items:center;gap:5px">${icon('speed')}
       <select class="inline num" id="pcRate">${rates.map(r => `<option value="${r}" ${r === S.player.rate ? 'selected' : ''}>${r}×</option>`).join('')}</select></span>
     <button class="toggle-btn ${S.player.loop ? 'on' : ''}" id="pcLoop" title="${esc(T('Loop video'))}">${icon('repeat')}</button>
     <div class="spacer"></div>
-    <span class="caption">${esc(T('T true · F false · S skip'))}</span>`;
+    <span class="caption">${esc(withKey(T('Play / pause'), 'playPause'))}</span>`;
   $('pcBack').onclick = () => jump(-5);
   $('pcFwd').onclick = () => jump(5);
   $('pcPrev').onclick = () => stepFrame(-1);

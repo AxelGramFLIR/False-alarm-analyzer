@@ -8,6 +8,7 @@ function openSheet(kind) {
 }
 
 function closeSheet() {
+  if (S.recording) stopRecording();
   S.sheet = null;
   $('sheetBackdrop').hidden = true;
   $('sheet').innerHTML = '';
@@ -17,6 +18,7 @@ function renderSheet() {
   if (S.sheet === 'sorter') renderSorterSheet();
   else if (S.sheet === 'report') renderReportSheet();
   else if (S.sheet === 'guide') renderGuideSheet();
+  else if (S.sheet === 'settings') renderSettingsSheet();
 }
 
 function sheetHead(ic, title, extra = '') {
@@ -133,8 +135,7 @@ function updateSortProgress() {
     $('srBar').style.width = `${s.progress * 100}%`;
     $('srStatus').textContent = s.status;
   }
-  const h = $('hStep1');
-  if (h) h.querySelector('.num').textContent = T('Sorting… %@ %%', Math.round(s.progress * 100));
+  renderAnalyzeButton();
 }
 
 async function startSort() {
@@ -144,13 +145,12 @@ async function startSort() {
   const output = joinPath(outBase, 'sorted_videos');
   if (S.player.current && (isUnder(S.player.current, output) || same(S.player.current, output))) stopPlayer();
   closeCategory();
-  setRatingMode(false);
   s.running = true;
   s.resultDir = null;
   s.progress = 0;
   s.status = T('Ready');
   addSortLog(T('🚀 Starting sort…'));
-  renderHeader();
+  renderAnalyzeButton();
   if (S.sheet === 'sorter') renderSorterSheet();
   try {
     const r = await api.startSort(s.zip.path, s.output, s.format || 'cascade');
@@ -161,7 +161,7 @@ async function startSort() {
     s.resultDir = r.output;
     S.lastResult = r.output;
     s.running = false;
-    renderHeader();
+    renderAnalyzeButton();
     await setExplorerRoot(r.output);
     if (S.sheet === 'sorter') closeSheet();
     banner('✅ ' + T('Sorted %@ videos into %@ folders', total, r.summary.length));
@@ -170,7 +170,7 @@ async function startSort() {
     addSortLog(T('❌ Error: %@', msg));
     s.status = T('Error');
     s.running = false;
-    renderHeader();
+    renderAnalyzeButton();
     if (S.sheet === 'sorter') renderSorterSheet();
     api.alert({ type: 'error', title: T('Error'), message: msg });
   }
@@ -180,6 +180,8 @@ async function startSort() {
 function renderGuideSheet() {
   const secs = GUIDE.sections(S.lang, INFO.platform);
   const sc = GUIDE.shortcuts(S.lang, INFO.platform);
+  const multi = sc.list[sc.list.length - 1];
+  sc.list = KEYS.ACTIONS.filter(a => S.keys[a.id]).map(a => ({ keys: keyLabel(a.id), text: T(a.label) })).concat([multi]);
   const langSelect = `<select class="inline" id="gdLang">${I18N.LANGUAGES.map(l =>
     `<option value="${l.code}" ${l.code === S.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select>`;
   const sheet = $('sheet');
@@ -189,8 +191,108 @@ function renderGuideSheet() {
       ${secs.map(s => `<div class="card guide-sec"><h3>${icon(GUIDE_ICONS[s.icon] || 'info')}${esc(s.title)}</h3>
         ${s.intro ? `<p>${esc(s.intro)}</p>` : ''}<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
       <div class="card guide-sec"><h3>${icon('keyboard')}${esc(sc.title)}</h3>
-        <div class="sc-grid">${sc.list.map(x => `<span class="key">${esc(x.keys)}</span><span>${esc(x.text)}</span>`).join('')}</div></div>
+        <div class="sc-grid">${sc.list.map(x => `<span class="key">${esc(x.keys)}</span><span>${esc(x.text)}</span>`).join('')}</div>
+        <div class="caption" style="margin-top:8px">${esc(T('Shortcuts can be changed in the settings (gear button).'))}</div></div>
     </div>`;
   bindClose();
   $('gdLang').onchange = e => setLanguage(e.target.value);
+}
+
+// ---------------------------------------------------------------- settings
+let kbWarning = '';
+
+function renderSettingsSheet() {
+  const sheet = $('sheet');
+  sheet.style.width = '640px';
+  const d = KEYS.defaults(INFO.platform);
+  const langSelect = `<select class="inline" id="stLang">${I18N.LANGUAGES.map(l =>
+    `<option value="${l.code}" ${l.code === S.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select>`;
+  const groups = KEYS.GROUPS.map(g => `<div class="card kb-group"><h3>${esc(T(g.label))}</h3><div class="kb-grid">
+    ${KEYS.ACTIONS.filter(a => a.group === g.id).map(a => {
+      const rec = S.recording === a.id;
+      const custom = (S.keys[a.id] || '') !== (d[a.id] || '');
+      return `<span>${esc(T(a.label))}</span>
+        <button class="btn kb-key ${rec ? 'recording' : ''} ${custom && !rec ? 'custom' : ''}" data-kb="${a.id}"
+          title="${esc(T('Click and press the new key combination'))}">${esc(rec ? T('Press keys…') : keyLabel(a.id))}</button>
+        <button class="icon-btn" data-kbreset="${a.id}" title="${esc(T('Default: %@', KEYS.format(d[a.id], INFO.platform, S.lang)))}"
+          ${custom ? '' : 'disabled'}>${icon('refresh')}</button>`;
+    }).join('')}</div></div>`).join('');
+  sheet.innerHTML = `${sheetHead('gear', T('Settings'))}
+    <div class="sheet-body" style="max-height:calc(100vh - 220px)">
+      <div class="card" style="display:flex;align-items:center;gap:12px"><b>${esc(T('Language'))}</b>${langSelect}</div>
+      <div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:15px">${esc(T('Keyboard shortcuts'))}</b>
+        <span class="caption">${esc(T('Click a shortcut and press the new keys · Esc cancels · Backspace removes'))}</span></div>
+      <div class="kb-warn" id="kbWarn">${esc(kbWarning)}</div>
+      ${groups}
+    </div>
+    <div class="sheet-foot"><button class="btn" id="kbResetAll">${esc(T('Reset all shortcuts'))}</button></div>`;
+  bindClose();
+  $('stLang').onchange = e => setLanguage(e.target.value);
+  sheet.querySelectorAll('[data-kb]').forEach(b => { b.onclick = () => startRecording(b.dataset.kb); });
+  sheet.querySelectorAll('[data-kbreset]').forEach(b => { b.onclick = () => setBinding(b.dataset.kbreset, d[b.dataset.kbreset]); });
+  $('kbResetAll').onclick = () => { kbWarning = ''; saveBindings(KEYS.defaults(INFO.platform)); };
+}
+
+function startRecording(id) {
+  S.recording = id;
+  kbWarning = '';
+  api.setMenuState({ recording: true });
+  renderSettingsSheet();
+}
+
+function stopRecording() {
+  S.recording = null;
+  api.setMenuState({ recording: false });
+}
+
+/** keydown while recording a shortcut. Returns true if the event was consumed. */
+function handleRecordingKey(e) {
+  if (!S.recording) return false;
+  e.preventDefault();
+  e.stopPropagation();
+  const id = S.recording;
+  if (e.key === 'Escape') { stopRecording(); renderSettingsSheet(); return true; }
+  if ((e.key === 'Backspace' || e.key === 'Delete') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    stopRecording();
+    setBinding(id, '');
+    return true;
+  }
+  const acc = KEYS.fromEvent(e, INFO.platform);
+  if (!acc) return true; // modifier only – keep waiting
+  const action = KEYS.ACTIONS.find(a => a.id === id);
+  if (KEYS.RESERVED.map(KEYS.normalize).includes(acc)) {
+    kbWarning = T('%@ is reserved by the system.', KEYS.format(acc, INFO.platform, S.lang));
+    $('kbWarn').textContent = kbWarning;
+    return true;
+  }
+  if (action.scope === 'menu' && !KEYS.hasModifier(acc)) {
+    kbWarning = T('Application shortcuts need %@, Alt or a function key.', isMac() ? '⌘' : (S.lang === 'de' ? 'Strg' : 'Ctrl'));
+    $('kbWarn').textContent = kbWarning;
+    return true;
+  }
+  stopRecording();
+  setBinding(id, acc);
+  return true;
+}
+
+function setBinding(id, acc) {
+  const next = Object.assign({}, S.keys, { [id]: acc });
+  kbWarning = '';
+  if (acc) {
+    for (const a of KEYS.ACTIONS) {
+      if (a.id !== id && KEYS.normalize(next[a.id]) === acc) {
+        next[a.id] = '';
+        kbWarning = T('%@ was assigned to “%@” – that action now has no shortcut.', KEYS.format(acc, INFO.platform, S.lang), T(a.label));
+      }
+    }
+  }
+  saveBindings(next);
+}
+
+function saveBindings(map) {
+  S.keys = map;
+  const d = KEYS.defaults(INFO.platform);
+  const custom = Object.fromEntries(Object.entries(map).filter(([k, v]) => v !== d[k]));
+  api.setSetting('keybindings', custom);
+  renderAll();
 }

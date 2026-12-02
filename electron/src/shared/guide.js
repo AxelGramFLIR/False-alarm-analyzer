@@ -8,7 +8,7 @@
       "title": "Overview",
       "intro": "False alarm analyzer sorts the videos of an event report by event type, lets you rate every video as true or false alarm and calculates the false alarm rate.",
       "items": [
-        "Typical workflow – the numbered buttons next to the title follow it: ① Analyze ZIP File → ② Alarm Validation → ③ Report. On the right, the globe button changes the language and ? opens this guide."
+        "Typical workflow: “Analyze ZIP File…” at the top of the explorer → rate the videos with the buttons below the video → “Report…” in the header. On the right of the header: language (globe), settings (gear) and this guide (?)."
       ]
     },
     {
@@ -16,7 +16,7 @@
       "title": "1. Analyze a ZIP file",
       "intro": null,
       "items": [
-        "Click ① “Analyze ZIP File…” in the header (or {MOD}O).",
+        "Click “Analyze ZIP File…” at the top of the explorer (or {MOD}O).",
         "First choose the report format at the top: “Cascade” (index.html and MP4 videos in the ZIP) or “FLUX” (report/index.html and AVI videos – they are converted to MP4 without quality loss so that they can be played). If the wrong format is selected, the app tells you.",
         "Step 1: choose the event report ZIP file.",
         "Step 2 (optional): choose a destination folder. By default “sorted_videos” is created next to the ZIP file.",
@@ -43,8 +43,8 @@
       "intro": "When you click an event type folder (e.g. Stopped_Vehicle), the tiles “True alarm” and “False alarm” appear next to the explorer.",
       "items": [
         "Drag videos into a tile – or right-click → “Mark as True Alarm / False Alarm”.",
-        "Fastest way: press T (true alarm) or F (false alarm). The video is moved and the next unrated video starts automatically. S skips a video.",
-        "Alarm validation (② “Alarm Validation” in the header or {MOD}R) plays all unrated videos one after another and shows the progress.",
+        "Below the video are the buttons “True alarm”, “False alarm” and “Skip” together with the progress (e.g. “51 of 77 rated”). Fastest way: the keys T (true) and F (false) – the video is moved and the next unrated video starts automatically; S skips.",
+        "Nothing selected yet? “Next unrated video” (or S) starts with the first unrated video. The keys can be changed in the settings (gear).",
         "Made a mistake? {MOD}Z undoes the last move or rating.",
         "The folder names “true alarm” / “false alarm” are always English, in every app language."
       ]
@@ -62,7 +62,7 @@
     {
       "icon": "tablecells",
       "title": "5. Report",
-      "intro": "Open with ③ “Report…” in the header or {MOD}E.",
+      "intro": "Open with “Report…” in the header or {MOD}E.",
       "items": [
         "“By Event Type”: true, false and unrated videos per event type with false alarm share and false alarm rate.",
         "“By Camera”: the same per camera, sorted by false alarms – shows which cameras cause the most false alarms.",
@@ -94,7 +94,7 @@
         "No camera data in the report? Analyze the ZIP file again – older sorted folders do not contain the camera information.",
         "Show the log via the ⋯ button in the “Analyze ZIP File” window or {VIEW} → Show Log.",
         "If something goes wrong: {HELP} → Open Debug Logs and send the newest log file.",
-        "Change the language under {VIEW} → Language or with the globe button in the header."
+        "Change the language under {VIEW} → Language or with the globe button in the header. Keyboard shortcuts can be changed under settings (gear button in the header, {MOD},)."
       ]
     }
   ],
@@ -104,7 +104,7 @@
       "title": "Überblick",
       "intro": "False alarm analyzer sortiert die Videos eines Ereignisberichts nach Ereignistyp, lässt Sie jedes Video als True alarm oder False alarm bewerten und berechnet die Fehlalarmrate.",
       "items": [
-        "Typischer Ablauf – die nummerierten Buttons neben dem Titel folgen ihm: ① ZIP-Datei auswerten → ② Alarmvalidierung → ③ Auswertung. Rechts ändert der Globus-Button die Sprache, ? öffnet diese Anleitung."
+        "Typischer Ablauf: „ZIP-Datei auswerten…“ oben im Explorer → Videos mit den Buttons unter dem Video bewerten → „Auswertung…“ im Kopfbereich. Rechts im Kopfbereich: Sprache (Globus), Einstellungen (Zahnrad) und diese Anleitung (?)."
       ]
     },
     {
@@ -112,7 +112,7 @@
       "title": "1. ZIP-Datei auswerten",
       "intro": null,
       "items": [
-        "Klicken Sie im Kopfbereich auf ① „ZIP-Datei auswerten…“ (oder {MOD}O).",
+        "Klicken Sie oben im Explorer auf „ZIP-Datei auswerten…“ (oder {MOD}O).",
         "Wählen Sie oben zuerst das Berichtsformat: „Cascade“ (index.html und MP4-Videos in der ZIP) oder „FLUX“ (report/index.html und AVI-Videos – diese werden ohne Qualitätsverlust in MP4 umgewandelt, damit sie abspielbar sind). Bei falscher Auswahl weist die App darauf hin.",
         "Schritt 1: ZIP-Datei des Ereignisberichts auswählen.",
         "Schritt 2 (optional): Zielordner wählen. Standardmäßig wird „sorted_videos“ neben der ZIP-Datei angelegt.",
@@ -139,8 +139,8 @@
       "intro": "Wenn Sie einen Ereignistyp-Ordner anklicken (z. B. Stopped_Vehicle), erscheinen neben dem Explorer die Kacheln „True alarm“ und „False alarm“.",
       "items": [
         "Videos in eine Kachel ziehen – oder Rechtsklick → „Als True alarm / False alarm markieren“.",
-        "Am schnellsten: Taste T (True alarm) oder F (False alarm). Das Video wird verschoben und das nächste unbewertete Video startet automatisch. S überspringt ein Video.",
-        "Die Alarmvalidierung (② „Alarmvalidierung“ im Kopfbereich oder {MOD}R) spielt alle unbewerteten Videos nacheinander ab und zeigt den Fortschritt.",
+        "Unter dem Video stehen die Buttons „True alarm“, „False alarm“ und „Überspringen“ sowie der Fortschritt (z. B. „51 von 77 bewertet“). Am schnellsten geht es mit den Tasten T (True) und F (False) – das Video wird verschoben und das nächste unbewertete startet automatisch; S überspringt.",
+        "Noch nichts ausgewählt? „Nächstes unbewertetes Video“ (oder S) beginnt mit dem ersten unbewerteten Video. Die Tasten lassen sich in den Einstellungen (Zahnrad) ändern.",
         "Vertan? {MOD}Z macht das letzte Verschieben bzw. die letzte Bewertung rückgängig.",
         "Die Ordnernamen „true alarm“ / „false alarm“ sind in jeder App-Sprache englisch."
       ]
@@ -158,7 +158,7 @@
     {
       "icon": "tablecells",
       "title": "5. Auswertung",
-      "intro": "Öffnen über ③ „Auswertung…“ im Kopfbereich oder {MOD}E.",
+      "intro": "Öffnen über „Auswertung…“ im Kopfbereich oder {MOD}E.",
       "items": [
         "„Nach Ereignistyp“: True, False und unbewertete Videos pro Ereignistyp mit Fehlalarm-Anteil und Fehlalarmrate.",
         "„Nach Kamera“: dasselbe pro Kamera, sortiert nach Fehlalarmen – zeigt, welche Kameras die meisten Fehlalarme erzeugen.",
@@ -190,7 +190,7 @@
         "Keine Kameradaten in der Auswertung? Werten Sie die ZIP-Datei erneut aus – ältere sortierte Ordner enthalten die Kamera-Infos nicht.",
         "Das Protokoll zeigen Sie über den ⋯-Button im Fenster „ZIP-Datei auswerten“ oder {VIEW} → Protokoll anzeigen.",
         "Wenn etwas nicht funktioniert: {HELP} → Debug-Logs öffnen und die neueste Log-Datei senden.",
-        "Die Sprache ändern Sie unter {VIEW} → Sprache oder mit dem Globus-Button im Kopfbereich."
+        "Die Sprache ändern Sie unter {VIEW} → Sprache oder mit dem Globus-Button im Kopfbereich. Tastenkürzel ändern Sie in den Einstellungen (Zahnrad im Kopfbereich, {MOD},)."
       ]
     }
   ],
@@ -200,7 +200,7 @@
       "title": "Présentation",
       "intro": "False alarm analyzer trie les vidéos d’un rapport d’événements par type d’événement, vous permet d’évaluer chaque vidéo comme vraie ou fausse alarme et calcule le taux de fausses alarmes.",
       "items": [
-        "Déroulement type – les boutons numérotés à côté du titre le suivent : ① Analyser un fichier ZIP → ② Validation des alarmes → ③ Rapport. À droite, le bouton globe change la langue et ? ouvre ce guide."
+        "Déroulement type : « Analyser un fichier ZIP… » en haut de l’explorateur → évaluer les vidéos avec les boutons sous la vidéo → « Rapport… » dans l’en-tête. À droite de l’en-tête : langue (globe), réglages (roue dentée) et ce guide (?)."
       ]
     },
     {
@@ -208,7 +208,7 @@
       "title": "1. Analyser un fichier ZIP",
       "intro": null,
       "items": [
-        "Cliquez sur ① « Analyser un fichier ZIP… » dans l’en-tête (ou {MOD}O).",
+        "Cliquez sur « Analyser un fichier ZIP… » en haut de l’explorateur (ou {MOD}O).",
         "Choisissez d’abord le format du rapport en haut : « Cascade » (index.html et vidéos MP4 dans le ZIP) ou « FLUX » (report/index.html et vidéos AVI – converties en MP4 sans perte de qualité pour pouvoir être lues). En cas de mauvais choix, l’app vous le signale.",
         "Étape 1 : choisissez le fichier ZIP du rapport d’événements.",
         "Étape 2 (facultatif) : choisissez un dossier de destination. Par défaut, « sorted_videos » est créé à côté du fichier ZIP.",
@@ -235,8 +235,8 @@
       "intro": "Lorsque vous cliquez sur un dossier de type d’événement (p. ex. Stopped_Vehicle), les vignettes « Vraie alarme » et « Fausse alarme » apparaissent à côté de l’explorateur.",
       "items": [
         "Faites glisser des vidéos dans une vignette – ou clic droit → « Marquer comme vraie / fausse alarme ».",
-        "Le plus rapide : touche T (vraie alarme) ou F (fausse alarme). La vidéo est déplacée et la vidéo non évaluée suivante démarre automatiquement. S passe une vidéo.",
-        "La validation des alarmes (② « Validation des alarmes » dans l’en-tête ou {MOD}R) lit toutes les vidéos non évaluées à la suite et affiche la progression.",
+        "Sous la vidéo se trouvent les boutons « Vraie alarme », « Fausse alarme » et « Passer » ainsi que la progression (p. ex. « 51 sur 77 évaluées »). Le plus rapide : touches T (vraie) et F (fausse) – la vidéo est déplacée et la suivante non évaluée démarre automatiquement ; S passe.",
+        "Rien de sélectionné ? « Vidéo non évaluée suivante » (ou S) commence par la première vidéo non évaluée. Les touches se modifient dans les réglages (roue dentée).",
         "Une erreur ? {MOD}Z annule le dernier déplacement ou la dernière évaluation.",
         "Les noms de dossiers « true alarm » / « false alarm » restent en anglais, quelle que soit la langue de l’app."
       ]
@@ -254,7 +254,7 @@
     {
       "icon": "tablecells",
       "title": "5. Rapport",
-      "intro": "Ouvrez-le avec ③ « Rapport… » dans l’en-tête ou {MOD}E.",
+      "intro": "Ouvrez-le avec « Rapport… » dans l’en-tête ou {MOD}E.",
       "items": [
         "« Par type d’événement » : vidéos vraies, fausses et non évaluées par type, avec part et taux de fausses alarmes.",
         "« Par caméra » : la même chose par caméra, triée par fausses alarmes – montre quelles caméras génèrent le plus de fausses alarmes.",
@@ -286,7 +286,7 @@
         "Pas de données caméra dans le rapport ? Analysez à nouveau le fichier ZIP – les anciens dossiers triés ne contiennent pas ces informations.",
         "Affichez le journal via le bouton ⋯ de la fenêtre « Analyser un fichier ZIP » ou {VIEW} → Afficher le journal.",
         "En cas de problème : {HELP} → Ouvrir les journaux de débogage et envoyez le fichier le plus récent.",
-        "Changez de langue via {VIEW} → Langue ou avec le bouton globe dans l’en-tête."
+        "Changez de langue via {VIEW} → Langue ou avec le bouton globe dans l’en-tête. Les raccourcis clavier se modifient dans les réglages (roue dentée dans l’en-tête, {MOD},)."
       ]
     }
   ]

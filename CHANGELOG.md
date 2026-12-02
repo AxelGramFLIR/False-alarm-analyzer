@@ -10,6 +10,21 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Added
+- **Settings** (gear button in the header, ⌘, / Ctrl+,): language and **configurable keyboard shortcuts** –
+  click a shortcut and press the new keys, reset single shortcuts or all of them. Conflicts are resolved
+  automatically, menu shortcuts require a modifier key.
+- **Validation bar below the video player**: buttons *True alarm*, *False alarm* and *Skip* (with their keys)
+  plus the progress “x of y rated”. Without a selected video, *Next unrated video* starts the validation.
+
+### Changed
+- “Analyze ZIP File…” moved from the header to the top of the explorer (with progress while sorting).
+- The header now only contains *Report…* on the left and language / settings / guide on the right.
+- The separate “Alarm Validation” mode (② button, orange bar, ⌘R / Ctrl+R, start/stop) was removed –
+  rating with T / F / S or the new buttons works at any time.
+- User guide and README updated.
+- The native SwiftUI Mac app was not updated and stays at feature level 3.1.
+
 ## [3.1.0] - 2026-12-02
 
 ### Added
