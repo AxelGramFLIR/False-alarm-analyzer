@@ -71,7 +71,8 @@
         "Number of cameras and days are prefilled from the event report and can be changed. Important: only cameras with events are counted – enter the real number of cameras of the installation.",
         "“Export to Excel…” creates an .xlsx with the sheets “Report” and “Cameras”. The values are formulas, so changing cameras (B4) or days (B5) recalculates everything.",
         "“Include videos with bad weather in the calculation”: without the check mark, all videos marked as bad weather are left out of every number, rate and evaluation (also in Excel and PDF).",
-        "“Export PDF…” creates a PDF with tables and charts. The check box “Include false alarms per camera in export” decides whether the camera table is added to the PDF and as a separate Excel sheet."
+        "“Export PDF…” creates a PDF with tables and charts. The check box “Include false alarms per camera in export” decides whether the camera table is added to the PDF and as a separate Excel sheet.",
+        "“PDF Preview” shows the PDF exactly as it will be exported – without saving it. From the preview you can also print or download it."
       ]
     },
     {
@@ -96,7 +97,8 @@
         "No camera data in the report? Analyze the ZIP file again – older sorted folders do not contain the camera information.",
         "Show the log via the ⋯ button in the “Analyze ZIP File” window or {VIEW} → Show Log.",
         "If something goes wrong: {HELP} → Open Debug Logs and send the newest log file.",
-        "Change the language under {VIEW} → Language or with the globe button in the header. Keyboard shortcuts can be changed under settings (gear button in the header, {MOD},)."
+        "Change the language under {VIEW} → Language or with the globe button in the header. Keyboard shortcuts can be changed under settings (gear button in the header, {MOD},).",
+        "Light or dark mode: Settings → Appearance (System / Light / Dark) or {VIEW} → Appearance. The PDF report is always light."
       ]
     }
   ],
@@ -169,7 +171,8 @@
         "Anzahl Kameras und Tage werden aus dem Ereignisbericht vorausgefüllt und können geändert werden. Wichtig: Gezählt werden nur Kameras mit Ereignissen – tragen Sie die tatsächliche Kameraanzahl der Anlage ein.",
         "„Als Excel exportieren…“ erstellt eine .xlsx mit den Blättern „Report“ und „Cameras“. Die Werte sind Formeln – ändern Sie Kameras (B4) oder Tage (B5), wird alles neu berechnet.",
         "„Videos mit schlechtem Wetter in der Berechnung berücksichtigen“: Ohne Häkchen werden alle als schlechtes Wetter markierten Videos bei allen Zahlen, Raten und Bewertungen weggelassen (auch in Excel und PDF).",
-        "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen. Mit dem Häkchen „Fehlalarme pro Kamera in den Export aufnehmen“ legen Sie fest, ob die Kamera-Tabelle im PDF und als eigenes Excel-Blatt enthalten ist."
+        "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen. Mit dem Häkchen „Fehlalarme pro Kamera in den Export aufnehmen“ legen Sie fest, ob die Kamera-Tabelle im PDF und als eigenes Excel-Blatt enthalten ist.",
+        "„PDF-Vorschau“ zeigt das PDF genau so, wie es exportiert wird – ohne es zu speichern. Aus der Vorschau heraus kann es auch gedruckt oder heruntergeladen werden."
       ]
     },
     {
@@ -194,7 +197,8 @@
         "Keine Kameradaten in der Auswertung? Werten Sie die ZIP-Datei erneut aus – ältere sortierte Ordner enthalten die Kamera-Infos nicht.",
         "Das Protokoll zeigen Sie über den ⋯-Button im Fenster „ZIP-Datei auswerten“ oder {VIEW} → Protokoll anzeigen.",
         "Wenn etwas nicht funktioniert: {HELP} → Debug-Logs öffnen und die neueste Log-Datei senden.",
-        "Die Sprache ändern Sie unter {VIEW} → Sprache oder mit dem Globus-Button im Kopfbereich. Tastenkürzel ändern Sie in den Einstellungen (Zahnrad im Kopfbereich, {MOD},)."
+        "Die Sprache ändern Sie unter {VIEW} → Sprache oder mit dem Globus-Button im Kopfbereich. Tastenkürzel ändern Sie in den Einstellungen (Zahnrad im Kopfbereich, {MOD},).",
+        "Heller oder dunkler Modus: Einstellungen → Erscheinungsbild (System / Hell / Dunkel) oder {VIEW} → Erscheinungsbild. Der PDF-Report bleibt immer hell."
       ]
     }
   ],
@@ -267,7 +271,8 @@
         "Le nombre de caméras et de jours est prérempli à partir du rapport et peut être modifié. Important : seules les caméras ayant des événements sont comptées – saisissez le nombre réel de caméras de l’installation.",
         "« Exporter vers Excel… » crée un fichier .xlsx avec les feuilles « Report » et « Cameras ». Les valeurs sont des formules : modifier les caméras (B4) ou les jours (B5) recalcule tout.",
         "« Inclure les vidéos par mauvais temps dans le calcul » : sans la coche, toutes les vidéos marquées mauvais temps sont exclues de tous les chiffres, taux et évaluations (aussi dans Excel et PDF).",
-        "« Exporter en PDF… » crée un PDF avec tableaux et graphiques. La case « Inclure les fausses alarmes par caméra dans l’export » détermine si le tableau des caméras figure dans le PDF et comme feuille Excel séparée."
+        "« Exporter en PDF… » crée un PDF avec tableaux et graphiques. La case « Inclure les fausses alarmes par caméra dans l’export » détermine si le tableau des caméras figure dans le PDF et comme feuille Excel séparée.",
+        "« Aperçu PDF » affiche le PDF exactement tel qu’il sera exporté – sans l’enregistrer. Depuis l’aperçu, il peut aussi être imprimé ou téléchargé."
       ]
     },
     {
@@ -292,7 +297,8 @@
         "Pas de données caméra dans le rapport ? Analysez à nouveau le fichier ZIP – les anciens dossiers triés ne contiennent pas ces informations.",
         "Affichez le journal via le bouton ⋯ de la fenêtre « Analyser un fichier ZIP » ou {VIEW} → Afficher le journal.",
         "En cas de problème : {HELP} → Ouvrir les journaux de débogage et envoyez le fichier le plus récent.",
-        "Changez de langue via {VIEW} → Langue ou avec le bouton globe dans l’en-tête. Les raccourcis clavier se modifient dans les réglages (roue dentée dans l’en-tête, {MOD},)."
+        "Changez de langue via {VIEW} → Langue ou avec le bouton globe dans l’en-tête. Les raccourcis clavier se modifient dans les réglages (roue dentée dans l’en-tête, {MOD},).",
+        "Mode clair ou sombre : Réglages → Apparence (Système / Clair / Sombre) ou {VIEW} → Apparence. Le rapport PDF reste toujours clair."
       ]
     }
   ]

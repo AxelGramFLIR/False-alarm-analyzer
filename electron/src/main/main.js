@@ -24,7 +24,6 @@ function ffmpegPath() {
   } catch (_) { return null; }
 }
 const isMac = process.platform === 'darwin';
-nativeTheme.themeSource = 'light';
 
 // ---------------------------------------------------------------- logging
 const logDir = path.join(os.homedir(), '.video_sorter_logs');
@@ -43,6 +42,12 @@ process.on('uncaughtException', e => log(`[CRASH] ${e.stack || e}`));
 const settingsFile = path.join(app.getPath('userData'), 'settings.json');
 let settings = {};
 try { settings = JSON.parse(fs.readFileSync(settingsFile, 'utf8')); } catch (_) { settings = {}; }
+const APPEARANCES = ['system', 'light', 'dark'];
+/** Light / dark mode: "system" follows the OS; also applies to native menus and dialogs. */
+function applyAppearance() {
+  nativeTheme.themeSource = APPEARANCES.includes(settings.appearance) ? settings.appearance : 'system';
+}
+applyAppearance();
 function saveSettings() {
   try {
     fs.mkdirSync(path.dirname(settingsFile), { recursive: true });
@@ -125,6 +130,12 @@ function buildMenu() {
           label: l.name, type: 'radio', checked: settings.language === l.code, click: () => send('menu', `language:${l.code}`),
         })),
       },
+      {
+        label: tr('Appearance'),
+        submenu: [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']].map(([id, label]) => ({
+          label: tr(label), type: 'radio', checked: (settings.appearance || 'system') === id, click: () => send('menu', `appearance:${id}`),
+        })),
+      },
       { label: tr('Show Log'), type: 'checkbox', checked: menuState.showLog, accelerator: acc('toggleLog'), click: action('toggleLog') },
       { type: 'separator' },
       { role: 'resetZoom', label: tr('Actual Size') },
@@ -165,7 +176,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 1060, minHeight: 680,
     title: 'False alarm analyzer',
-    backgroundColor: '#f2f4f8',
+    backgroundColor: nativeTheme.shouldUseDarkColors ? '#16181d' : '#f2f4f8',
     icon: path.join(__dirname, '..', '..', 'build', 'icon.png'),
     show: false,
     webPreferences: {
@@ -221,6 +232,7 @@ handle('settings:set', (key, value) => {
   settings[key] = value;
   saveSettings();
   if (key === 'language') { i18n.setLanguage(value); buildMenu(); log(`[LANG] ${value}`); }
+  if (key === 'appearance') { applyAppearance(); buildMenu(); log(`[APPEARANCE] ${value}`); }
   if (key === 'keybindings') { buildMenu(); log(`[KEYS] ${JSON.stringify(value)}`); }
   return true;
 });
@@ -338,31 +350,57 @@ handle('export:excel', async (model, defaultDir) => {
   if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
   return file;
 });
-handle('export:pdf', async (html, defaultDir) => {
-  const file = await savePath(tr('Save report as PDF'), 'pdf', defaultDir);
-  if (!file) return null;
+/** Renders the report HTML to a PDF buffer (Teledyne FLIR layout incl. header / footer on every page). */
+async function renderPDF(html) {
   const tmp = path.join(app.getPath('temp'), `faa-report-${Date.now()}.html`);
   const logo = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'assets', 'flir-logo.png')).toString('base64');
   fs.writeFileSync(tmp, html.replace('__FLIR_LOGO__', `data:image/png;base64,${logo}`));
   const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   try {
     await pw.loadFile(tmp);
-    // Header / footer as in the Teledyne FLIR report template (grey header line, green rule, confidentiality, page number).
-    // Chromium renders these templates without page CSS, so all sizes are given explicitly in px.
+    // Chromium renders the header / footer templates without page CSS, so all sizes are given explicitly in px.
     const base = 'font-family: Aptos, -apple-system, Segoe UI, Arial, sans-serif; color: #545860; width: 100%; box-sizing: border-box; -webkit-print-color-adjust: exact;';
-    const pdf = await pw.webContents.printToPDF({
+    return await pw.webContents.printToPDF({
       printBackground: true, pageSize: 'A4', displayHeaderFooter: true,
       margins: { top: 0.75, bottom: 0.75, left: 1, right: 1 },
       headerTemplate: `<div style="${base} font-size: 10.5px; font-weight: 700; text-align: right; padding: 26px 96px 0;">FLIR Intelligent Transportation Systems</div>`,
       footerTemplate: `<div style="${base} font-size: 10px; padding: 0 96px 26px;"><div style="border-top: 1px solid #40E09C; padding-top: 5px; display: flex; justify-content: space-between;">
         <span>Teledyne Confidential; Commercially Sensitive Business Data</span><span>${tr('Page')} <span class="pageNumber"></span></span></div></div>`,
     });
-    fs.writeFileSync(file, pdf);
   } finally {
     pw.destroy();
     fs.rmSync(tmp, { force: true });
   }
+}
+
+handle('export:pdf', async (html, defaultDir) => {
+  const file = await savePath(tr('Save report as PDF'), 'pdf', defaultDir);
+  if (!file) return null;
+  fs.writeFileSync(file, await renderPDF(html));
   log(`[EXPORT] ${file}`);
   if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
   return file;
 });
+
+/** PDF preview in an app window (Chromium PDF viewer: zoom, pages, print, download). */
+let previewWin = null;
+handle('preview:pdf', async html => {
+  const file = path.join(app.getPath('temp'), 'False-Alarm-Report-Preview.pdf');
+  fs.writeFileSync(file, await renderPDF(html));
+  if (!previewWin || previewWin.isDestroyed()) {
+    previewWin = new BrowserWindow({
+      width: 900, height: 1000, parent: win, title: tr('PDF Preview'),
+      backgroundColor: nativeTheme.shouldUseDarkColors ? '#16181d' : '#f2f4f8',
+      webPreferences: { plugins: true, sandbox: true, contextIsolation: true },
+    });
+    previewWin.on('page-title-updated', e => e.preventDefault());
+    previewWin.on('closed', () => { previewWin = null; fs.rmSync(file, { force: true }); });
+  }
+  await previewWin.loadFile(file);
+  previewWin.setTitle(tr('PDF Preview'));
+  previewWin.show();
+  previewWin.focus();
+  log('[PREVIEW] pdf');
+  return true;
+});
+

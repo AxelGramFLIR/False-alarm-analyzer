@@ -246,6 +246,7 @@ function renderReportSheet() {
         <input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>
         ${esc(T('Include false alarms per camera in export'))}</label>
       <span class="caption ellipsis" id="rpMsg" style="flex:1;min-width:0">${r.message ? esc(T(r.message)) : ''}</span>
+      <button class="btn lg" id="rpPreview" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Shows the PDF document without saving it'))}">${icon('eye')}${esc(T('PDF Preview'))}</button>
       <button class="btn lg" id="rpPdf" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Export PDF…'))}</button>
       <button class="btn primary lg" id="rpXlsx" ${r.rows.length ? '' : 'disabled'}>${icon('export')}${esc(T('Export to Excel…'))}</button></div>
     <div class="popover" id="rpPopover" hidden></div>`;
@@ -283,6 +284,7 @@ function renderReportSheet() {
   $('rpIncCam').onchange = e => { S.includeCameras = e.target.checked; api.setSetting('includeCameraReport', S.includeCameras); };
   $('rpXlsx').onclick = () => exportExcel();
   $('rpPdf').onclick = () => exportPDF();
+  $('rpPreview').onclick = () => previewPDF();
 }
 
 function renderReportContent() {
@@ -430,7 +432,7 @@ function pdfHTML() {
     box(T('Number of cameras'), r.cameras),
     box(T('Days'), r.days),
   ].concat(badWeatherCount() ? [box(T('Bad weather'), badWeatherText(), true)] : []);
-  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><style>${css}</style></head><body>
+  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><title>${esc([T('False Alarm Report'), r.cameraName].filter(Boolean).join(' – '))}</title><style>${css}</style></head><body>
     <div class="ci-head"><img src="__FLIR_LOGO__" alt="FLIR"><div class="ci-addr">${reportAuthor() ? `<b>${esc(reportAuthor())}</b><br>` : ''}${COMPANY.map(esc).join('<br>')}</div></div>
     <div class="ci-rule"></div>
     <div class="ci-title">${esc(T('False Alarm Report'))}</div>
@@ -440,6 +442,14 @@ function pdfHTML() {
     <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(640)}
     ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(640, T('Videos per camera'))}` : ''}
   </body></html>`;
+}
+
+async function previewPDF() {
+  const b = $('rpPreview');
+  if (b) b.disabled = true;
+  try { await api.previewPDF(pdfHTML()); } catch (e) {
+    $('rpMsg').textContent = `${T('PDF export failed.')} ${cleanError(e)}`;
+  } finally { if (b) b.disabled = false; }
 }
 
 async function exportPDF() {

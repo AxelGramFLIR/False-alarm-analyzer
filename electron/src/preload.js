@@ -40,6 +40,7 @@ contextBridge.exposeInMainWorld('api', {
   saveReportSettings: (dir, s) => invoke('report:saveSettings', dir, s),
   exportExcel: (model, dir) => invoke('export:excel', model, dir),
   exportPDF: (html, dir) => invoke('export:pdf', html, dir),
+  previewPDF: html => invoke('preview:pdf', html),
 
   /** Real path of a file dropped from the Finder / File Explorer. */
   pathForFile: file => { try { return webUtils.getPathForFile(file); } catch (_) { return null; } },

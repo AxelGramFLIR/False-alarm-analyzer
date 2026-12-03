@@ -48,6 +48,7 @@ function onKey(e) {
 
 function onMenu(action) {
   if (action.startsWith('language:')) { setLanguage(action.slice(9)); return; }
+  if (action.startsWith('appearance:')) { setAppearance(action.slice(11)); return; }
   const map = {
     analyze: () => openSheet('sorter'),
     report: () => openReport(),

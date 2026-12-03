@@ -10,6 +10,12 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Added
+- **Dark mode**: Settings → Appearance or View → Appearance with *System* (follows the OS), *Light* and *Dark*.
+  Also applies to the native menus and dialogs; the PDF report always stays light.
+- **PDF Preview** button in the report: shows the PDF exactly as exported, without saving it (in an app window with
+  zoom, page thumbnails, print and download).
+
 ## [3.5.0] - 2026-12-03
 
 ### Added

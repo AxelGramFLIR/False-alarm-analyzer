@@ -48,6 +48,7 @@ The app is not code-signed. **Windows:** SmartScreen → “More info” → “
    *include false alarms per camera in export*.
 
 The header also contains the language (globe), **settings** (gear) and the user guide (?).
+Light / dark mode: Settings → Appearance (System / Light / Dark). The report has a **PDF Preview** button.
 
 ### Supported report formats
 

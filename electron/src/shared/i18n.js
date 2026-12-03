@@ -2,6 +2,12 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "PDF Preview": ["PDF-Vorschau", "Aperçu PDF"],
+  "Shows the PDF document without saving it": ["Zeigt das PDF-Dokument an, ohne es zu speichern", "Affiche le document PDF sans l’enregistrer"],
+  "Appearance": ["Erscheinungsbild", "Apparence"],
+  "System": ["System", "Système"],
+  "Light": ["Hell", "Clair"],
+  "Dark": ["Dunkel", "Sombre"],
   "Name in report": ["Name im Report", "Nom dans le rapport"],
   "e.g. Max Mustermann": ["z. B. Max Mustermann", "p. ex. Jean Dupont"],
   "Shown in the letterhead of the PDF report": ["Erscheint im Briefkopf des PDF-Reports", "Affiché dans l’en-tête du rapport PDF"],

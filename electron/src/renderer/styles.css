@@ -286,3 +286,53 @@ table.report tr.total td { font-weight: 700; border-top: 1px solid var(--border)
 .kb-key.recording { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0, 107, 217, 0.25); color: var(--accent); font-family: var(--font); }
 .kb-key.custom { color: var(--orange); }
 .kb-warn { color: var(--orange); font-size: 11px; min-height: 14px; }
+
+/* ---------------------------------------------------------------- dark mode (follows nativeTheme: System / Light / Dark) */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --accent: #3d95f5;
+    --accent-soft: rgba(61, 149, 245, 0.18);
+    --green: #3ccf62;
+    --red: #ff6159;
+    --orange: #ff9f40;
+    --bg: #16181d;
+    --panel: #1f2228;
+    --inset: #181a1f;
+    --text: #e8e9ec;
+    --muted: #9a9ca3;
+    --border: rgba(255, 255, 255, 0.09);
+  }
+  header { background: linear-gradient(90deg, #0b4f9e, #343a9c); }
+  .card { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+  .btn, select.inline, input.field { background: #2a2e36; border-color: rgba(255, 255, 255, 0.14); box-shadow: none; }
+  .btn:hover { background: #333842; }
+  .btn:disabled { opacity: 0.45; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #2f86e6; }
+  .analyze-btn.running { background: #2c6fbf; border-color: #2c6fbf; }
+  .key, .sc-grid .key { background: #2a2e36; border-color: rgba(255, 255, 255, 0.18); }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.08); }
+  .row:hover { background: rgba(255, 255, 255, 0.05); }
+  .row.selected { background: rgba(61, 149, 245, 0.28); }
+  .row.drop { background: rgba(61, 149, 245, 0.42); }
+  .badge.true { background: rgba(60, 207, 98, 0.18); }
+  .badge.false { background: rgba(255, 97, 89, 0.18); }
+  .segmented { background: rgba(255, 255, 255, 0.08); }
+  .segmented button.on { background: #3a3f49; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+  .progress { background: rgba(255, 255, 255, 0.12); }
+  .banner, .popover { background: #2a2e36; }
+  .sheet-backdrop { background: rgba(0, 0, 0, 0.5); }
+  .sheet { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+  .eval-banner.ok { background: rgba(60, 207, 98, 0.1); border-color: rgba(60, 207, 98, 0.4); }
+  .eval-banner.bad { background: rgba(255, 97, 89, 0.1); border-color: rgba(255, 97, 89, 0.4); }
+  .eval-banner.none { background: rgba(255, 255, 255, 0.04); }
+  .btn.validate.true { border-color: rgba(60, 207, 98, 0.5); }
+  .btn.validate.false { border-color: rgba(255, 97, 89, 0.5); }
+  .btn.validate.weather, .row .weather-ico { color: #7fb2ec; }
+  .btn.validate.weather.on { background: rgba(127, 178, 236, 0.18); border-color: rgba(127, 178, 236, 0.55); color: #a9cdf5; }
+  .drop-placeholder::before { border-color: rgba(255, 255, 255, 0.18); }
+  /* report charts (the PDF keeps its own light styles) */
+  #rpContent svg text { fill: var(--muted); }
+  #rpContent svg line { stroke: rgba(255, 255, 255, 0.1); }
+}

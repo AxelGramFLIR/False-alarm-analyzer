@@ -199,6 +199,12 @@ function renderGuideSheet() {
 }
 
 // ---------------------------------------------------------------- settings
+async function setAppearance(mode) {
+  SET.appearance = mode;
+  await api.setSetting('appearance', mode);
+  if (S.sheet === 'settings') renderSettingsSheet();
+}
+
 let kbWarning = '';
 
 function renderSettingsSheet() {
@@ -221,6 +227,7 @@ function renderSettingsSheet() {
     <div class="sheet-body" style="max-height:calc(100vh - 220px)">
       <div class="card settings-form">
         <b>${esc(T('Language'))}</b><div>${langSelect}</div>
+        <b>${esc(T('Appearance'))}</b><div>${segmented('stAppearance', [['system', T('System')], ['light', T('Light')], ['dark', T('Dark')]], SET.appearance || 'system')}</div>
         <b>${esc(T('Name in report'))}</b>
         <div><input class="field" id="stAuthor" style="width:260px" placeholder="${esc(T('e.g. Max Mustermann'))}" value="${esc(reportAuthor())}">
           <div class="caption" style="margin-top:4px">${esc(T('Shown in the letterhead of the PDF report'))}</div></div>
@@ -233,6 +240,7 @@ function renderSettingsSheet() {
     <div class="sheet-foot"><button class="btn" id="kbResetAll">${esc(T('Reset all shortcuts'))}</button></div>`;
   bindClose();
   $('stLang').onchange = e => setLanguage(e.target.value);
+  $('stAppearance').querySelectorAll('button').forEach(b => { b.onclick = () => setAppearance(b.dataset.v); });
   $('stAuthor').oninput = e => { SET.reportAuthor = e.target.value.trim(); api.setSetting('reportAuthor', SET.reportAuthor); };
   sheet.querySelectorAll('[data-kb]').forEach(b => { b.onclick = () => startRecording(b.dataset.kb); });
   sheet.querySelectorAll('[data-kbreset]').forEach(b => { b.onclick = () => setBinding(b.dataset.kbreset, d[b.dataset.kbreset]); });
