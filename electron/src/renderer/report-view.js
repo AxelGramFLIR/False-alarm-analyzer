@@ -383,15 +383,29 @@ async function exportExcel() {
   }
 }
 
+/** Corporate layout of the Teledyne FLIR report template (logo, address, green rule, info boxes). */
+const CI = { green: '#40E09C', grey: '#545860', text: '#6B6B6B', box: '#F3F5F4' };
+const COMPANY = ['Teledyne FLIR Germany GmbH', 'Hanauer Landstraße 200, 60314 Frankfurt a. Main, Deutschland', 'www.flir.com'];
+
 function pdfHTML() {
   const r = S.report;
   const css = `
-    @page { size: A4; margin: 14mm; }
-    body { font-family: -apple-system, "Segoe UI", Arial, sans-serif; font-size: 10.5px; color: #1d1d1f; margin: 0; }
-    h1 { font-size: 22px; margin: 0 0 12px; }
-    h2 { font-size: 14px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid #006bd9; }
-    .meta { display: grid; grid-template-columns: 140px 1fr; gap: 3px 8px; margin-bottom: 6px; }
-    .meta span:nth-child(odd) { color: #6e6e73; }
+    @page { size: A4; }
+    body { font-family: Aptos, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 10.5px; color: #1d1d1f; margin: 0; }
+    .ci-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .ci-head img { width: 41.5mm; height: auto; }
+    .ci-addr { text-align: right; color: ${CI.grey}; font-size: 8pt; line-height: 1.45; padding-top: 30px; }
+    .ci-rule { border-bottom: 2.25pt solid ${CI.green}; margin: 4px 0 16px; padding-top: 4px; }
+    .ci-title { color: ${CI.green}; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 9pt; margin: 4px 0 3px; }
+    .ci-project { font-size: 12pt; margin-bottom: 3px; }
+    .ci-date { color: ${CI.text}; font-size: 10pt; margin-bottom: 14px; }
+    .ci-boxes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 6px; margin-bottom: 6px; }
+    .ci-box { background: ${CI.box}; border-top: 0.5pt solid ${CI.green}; padding: 7px 8px; margin-bottom: 6px; }
+    .ci-box.wide { grid-column: 1 / -1; }
+    .ci-box .k { color: ${CI.text}; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 7pt; margin-bottom: 3px; }
+    .ci-box .v { font-size: 9.5pt; }
+    .ci-box.wide .v { word-break: break-all; }
+    h2 { font-size: 13px; margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1.5pt solid ${CI.green}; }
     table.report { border-collapse: collapse; font-variant-numeric: tabular-nums; margin: 8px 0 4px; }
     table.report th { font-size: 9px; color: #6e6e73; text-align: right; padding: 3px 6px 5px; border-bottom: 1px solid #ddd; white-space: nowrap; }
     table.report td { text-align: right; padding: 3px 6px; white-space: nowrap; }
@@ -407,16 +421,23 @@ function pdfHTML() {
     .warn { color: #e8710a; font-size: 9px; } .chart-title { font-weight: 600; margin: 8px 0 4px; }
     .legend { display: flex; gap: 12px; font-size: 9px; color: #6e6e73; } .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
     .page-break { break-before: page; }`;
-  const meta = [[T('Folder'), r.folder], [T('Period'), periodText() || '–'], [T('Camera type'), modelTitle()],
-    [T('Camera name'), r.cameraName || '–'], [T('Sensor'), T(EVAL.SENSOR_TITLES[r.sensor])], [T('Installation'), T(EVAL.SITE_TITLES[r.site])],
-    [T('Number of cameras'), r.cameras], [T('Days'), r.days]]
-    .concat(badWeatherCount() ? [[T('Bad weather'), badWeatherText()]] : [])
-    .concat([[T('Created'), fmtDate(Date.now())]]);
+  const box = (k, v, wide) => `<div class="ci-box ${wide ? 'wide' : ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v).replace(/\n/g, '<br>')}</div></div>`;
+  const boxes = [
+    box(T('Period'), (periodText() || '–').replace(' – ', ' –\n')),
+    box(T('Camera type'), `${modelTitle()} · ${T(EVAL.SENSOR_TITLES[r.sensor])} · ${T(EVAL.SITE_TITLES[r.site])}`),
+    box(T('Number of cameras'), r.cameras),
+    box(T('Days'), r.days),
+    box(T('Folder'), r.folder, true),
+  ].concat(badWeatherCount() ? [box(T('Bad weather'), badWeatherText(), true)] : []);
   return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><style>${css}</style></head><body>
-    <h1>${esc(T('False Alarm Report'))}</h1>
-    <div class="meta">${meta.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>
-    <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(680)}
-    ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(680, T('Videos per camera'))}` : ''}
+    <div class="ci-head"><img src="__FLIR_LOGO__" alt="FLIR"><div class="ci-addr">${COMPANY.map(esc).join('<br>')}</div></div>
+    <div class="ci-rule"></div>
+    <div class="ci-title">${esc(T('False Alarm Report'))}</div>
+    ${r.cameraName ? `<div class="ci-project">${esc(r.cameraName)}</div>` : ''}
+    <div class="ci-date">${esc(T('Created'))} · ${esc(fmtDate(Date.now()))}</div>
+    <div class="ci-boxes">${boxes.join('')}</div>
+    <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(640)}
+    ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(640, T('Videos per camera'))}` : ''}
   </body></html>`;
 }
 

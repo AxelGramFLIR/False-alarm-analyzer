@@ -335,11 +335,21 @@ handle('export:pdf', async (html, defaultDir) => {
   const file = await savePath(tr('Save report as PDF'), 'pdf', defaultDir);
   if (!file) return null;
   const tmp = path.join(app.getPath('temp'), `faa-report-${Date.now()}.html`);
-  fs.writeFileSync(tmp, html);
+  const logo = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'assets', 'flir-logo.png')).toString('base64');
+  fs.writeFileSync(tmp, html.replace('__FLIR_LOGO__', `data:image/png;base64,${logo}`));
   const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   try {
     await pw.loadFile(tmp);
-    const pdf = await pw.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { marginType: 'default' } });
+    // Header / footer as in the Teledyne FLIR report template (grey header line, green rule, confidentiality, page number).
+    // Chromium renders these templates without page CSS, so all sizes are given explicitly in px.
+    const base = 'font-family: Aptos, -apple-system, Segoe UI, Arial, sans-serif; color: #545860; width: 100%; box-sizing: border-box; -webkit-print-color-adjust: exact;';
+    const pdf = await pw.webContents.printToPDF({
+      printBackground: true, pageSize: 'A4', displayHeaderFooter: true,
+      margins: { top: 0.75, bottom: 0.75, left: 1, right: 1 },
+      headerTemplate: `<div style="${base} font-size: 10.5px; font-weight: 700; text-align: right; padding: 26px 96px 0;">FLIR Intelligent Transportation Systems</div>`,
+      footerTemplate: `<div style="${base} font-size: 10px; padding: 0 96px 26px;"><div style="border-top: 1px solid #40E09C; padding-top: 5px; display: flex; justify-content: space-between;">
+        <span>Teledyne Confidential; Commercially Sensitive Business Data</span><span>${tr('Page')} <span class="pageNumber"></span></span></div></div>`,
+    });
     fs.writeFileSync(file, pdf);
   } finally {
     pw.destroy();

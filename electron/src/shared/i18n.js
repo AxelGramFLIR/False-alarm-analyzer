@@ -2,6 +2,7 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "Page": ["Seite", "Page"],
   "Bad weather": ["Schlechtes Wetter", "Mauvais temps"],
   "Mark as bad weather (toggle)": ["Als schlechtes Wetter markieren (ein/aus)", "Marquer mauvais temps (activer/désactiver)"],
   "Bad weather (rain, snow, fog …) – can be excluded in the report": ["Schlechte Wetterverhältnisse (Regen, Schnee, Nebel …) – kann in der Auswertung ausgeschlossen werden", "Mauvaises conditions météo (pluie, neige, brouillard …) – peuvent être exclues du rapport"],

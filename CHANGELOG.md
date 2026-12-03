@@ -10,6 +10,11 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Changed
+- **PDF report in the Teledyne FLIR corporate design** (like the Word template “Report_Vorlage”): FLIR logo, company
+  address, green rule, green title, grey info boxes with green top line, header “FLIR Intelligent Transportation
+  Systems” and footer “Teledyne Confidential; Commercially Sensitive Business Data” with page number on every page.
+
 ## [3.3.0] - 2026-12-03
 
 ### Added
