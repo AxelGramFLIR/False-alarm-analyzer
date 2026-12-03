@@ -10,6 +10,8 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-03
+
 ### Changed
 - **New user guide**: table of contents on the left, one chapter at a time (quick start, ZIP, explorer, rating, player,
   report, targets, PDF & Excel, Project Report, settings, shortcuts, tips), short bullet points with buttons and keys
@@ -133,7 +135,8 @@ Development history of the native Mac app before the first tagged release:
 - Video player with frame stepping, ±5 s, playback speed and loop.
 - Sorting of Cascade event report ZIP files by event type; app icon; numbered workflow buttons in the header.
 
-[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.7.0...HEAD
+[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.8.0...HEAD
+[3.8.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.7.0...v3.8.0
 [3.7.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.4.0...v3.5.0
