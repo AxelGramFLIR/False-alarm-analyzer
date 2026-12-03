@@ -2,6 +2,9 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "Name in report": ["Name im Report", "Nom dans le rapport"],
+  "e.g. Max Mustermann": ["z. B. Max Mustermann", "p. ex. Jean Dupont"],
+  "Shown in the letterhead of the PDF report": ["Erscheint im Briefkopf des PDF-Reports", "Affiché dans l’en-tête du rapport PDF"],
   "Page": ["Seite", "Page"],
   "Bad weather": ["Schlechtes Wetter", "Mauvais temps"],
   "Mark as bad weather (toggle)": ["Als schlechtes Wetter markieren (ein/aus)", "Marquer mauvais temps (activer/désactiver)"],

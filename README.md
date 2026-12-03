@@ -6,7 +6,8 @@
 Sorts the videos of a traffic incident detection event report (**Cascade** or **FLUX** ZIP) by event type, lets you
 validate every video as **true alarm** or **false alarm**, and calculates the **false alarm rate** per event type and
 camera – evaluated against the target values of the specification, with Excel and PDF export
-(PDF in the Teledyne FLIR corporate design: logo, address, green rule, confidentiality footer, page numbers).
+(PDF in the Teledyne FLIR corporate design: logo, your name (Settings → “Name in report”), address, green rule,
+confidentiality footer, page numbers).
 Available in English, German and French, for **Windows and macOS**.
 
 📥 **Download:** [latest release](https://github.com/AxelGramFLIR/False-alarm-analyzer/releases/latest) ·

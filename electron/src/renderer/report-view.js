@@ -385,6 +385,8 @@ async function exportExcel() {
 
 /** Corporate layout of the Teledyne FLIR report template (logo, address, green rule, info boxes). */
 const CI = { green: '#40E09C', grey: '#545860', text: '#6B6B6B', box: '#F3F5F4' };
+/** Author shown in the letterhead: setting, otherwise the name of the user account. */
+const reportAuthor = () => (SET.reportAuthor != null ? SET.reportAuthor : INFO.userFullName || '');
 const COMPANY = ['Teledyne FLIR Germany GmbH', 'Hanauer Landstraße 200, 60314 Frankfurt a. Main, Deutschland', 'www.flir.com'];
 
 function pdfHTML() {
@@ -394,7 +396,7 @@ function pdfHTML() {
     body { font-family: Aptos, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 10.5px; color: #1d1d1f; margin: 0; }
     .ci-head { display: flex; justify-content: space-between; align-items: flex-start; }
     .ci-head img { width: 41.5mm; height: auto; }
-    .ci-addr { text-align: right; color: ${CI.grey}; font-size: 8pt; line-height: 1.45; padding-top: 30px; }
+    .ci-addr { text-align: right; color: ${CI.grey}; font-size: 8pt; line-height: 1.45; padding-top: 18px; }
     .ci-rule { border-bottom: 2.25pt solid ${CI.green}; margin: 4px 0 16px; padding-top: 4px; }
     .ci-title { color: ${CI.green}; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 9pt; margin: 4px 0 3px; }
     .ci-project { font-size: 12pt; margin-bottom: 3px; }
@@ -427,10 +429,9 @@ function pdfHTML() {
     box(T('Camera type'), `${modelTitle()} · ${T(EVAL.SENSOR_TITLES[r.sensor])} · ${T(EVAL.SITE_TITLES[r.site])}`),
     box(T('Number of cameras'), r.cameras),
     box(T('Days'), r.days),
-    box(T('Folder'), r.folder, true),
   ].concat(badWeatherCount() ? [box(T('Bad weather'), badWeatherText(), true)] : []);
   return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><style>${css}</style></head><body>
-    <div class="ci-head"><img src="__FLIR_LOGO__" alt="FLIR"><div class="ci-addr">${COMPANY.map(esc).join('<br>')}</div></div>
+    <div class="ci-head"><img src="__FLIR_LOGO__" alt="FLIR"><div class="ci-addr">${reportAuthor() ? `<b>${esc(reportAuthor())}</b><br>` : ''}${COMPANY.map(esc).join('<br>')}</div></div>
     <div class="ci-rule"></div>
     <div class="ci-title">${esc(T('False Alarm Report'))}</div>
     ${r.cameraName ? `<div class="ci-project">${esc(r.cameraName)}</div>` : ''}

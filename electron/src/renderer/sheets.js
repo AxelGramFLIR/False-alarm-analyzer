@@ -219,7 +219,12 @@ function renderSettingsSheet() {
     }).join('')}</div></div>`).join('');
   sheet.innerHTML = `${sheetHead('gear', T('Settings'))}
     <div class="sheet-body" style="max-height:calc(100vh - 220px)">
-      <div class="card" style="display:flex;align-items:center;gap:12px"><b>${esc(T('Language'))}</b>${langSelect}</div>
+      <div class="card settings-form">
+        <b>${esc(T('Language'))}</b><div>${langSelect}</div>
+        <b>${esc(T('Name in report'))}</b>
+        <div><input class="field" id="stAuthor" style="width:260px" placeholder="${esc(T('e.g. Max Mustermann'))}" value="${esc(reportAuthor())}">
+          <div class="caption" style="margin-top:4px">${esc(T('Shown in the letterhead of the PDF report'))}</div></div>
+      </div>
       <div style="display:flex;align-items:baseline;gap:10px"><b style="font-size:15px">${esc(T('Keyboard shortcuts'))}</b>
         <span class="caption">${esc(T('Click a shortcut and press the new keys · Esc cancels · Backspace removes'))}</span></div>
       <div class="kb-warn" id="kbWarn">${esc(kbWarning)}</div>
@@ -228,6 +233,7 @@ function renderSettingsSheet() {
     <div class="sheet-foot"><button class="btn" id="kbResetAll">${esc(T('Reset all shortcuts'))}</button></div>`;
   bindClose();
   $('stLang').onchange = e => setLanguage(e.target.value);
+  $('stAuthor').oninput = e => { SET.reportAuthor = e.target.value.trim(); api.setSetting('reportAuthor', SET.reportAuthor); };
   sheet.querySelectorAll('[data-kb]').forEach(b => { b.onclick = () => startRecording(b.dataset.kb); });
   sheet.querySelectorAll('[data-kbreset]').forEach(b => { b.onclick = () => setBinding(b.dataset.kbreset, d[b.dataset.kbreset]); });
   $('kbResetAll').onclick = () => { kbWarning = ''; saveBindings(KEYS.defaults(INFO.platform)); };

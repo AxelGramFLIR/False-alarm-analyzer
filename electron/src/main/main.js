@@ -205,9 +205,16 @@ const handle = (ch, fn) => ipcMain.handle(ch, async (_e, ...a) => {
   try { return await fn(...a); } catch (e) { log(`[ERROR] ${ch}: ${e.stack || e}`); throw e; }
 });
 
+/** Full name of the logged-in user (macOS: account name, otherwise the login name) – default author of PDF reports. */
+function userFullName() {
+  try {
+    if (process.platform === 'darwin') return require('child_process').execFileSync('id', ['-F'], { encoding: 'utf8', timeout: 2000 }).trim();
+  } catch (_) { /* fall through */ }
+  return '';
+}
 handle('app:info', () => ({
   platform: process.platform, version: app.getVersion(), logFile, logDir,
-  downloads: app.getPath('downloads'), home: os.homedir(), sep: path.sep,
+  downloads: app.getPath('downloads'), home: os.homedir(), sep: path.sep, userFullName: userFullName(),
 }));
 handle('settings:get', () => settings);
 handle('settings:set', (key, value) => {

@@ -10,6 +10,13 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Added
+- **Author name in the PDF letterhead** (bold, above the company address). Set under Settings → “Name in report”;
+  on macOS it is prefilled with the name of the user account.
+
+### Changed
+- The folder path is no longer printed in the PDF report.
+
 ## [3.4.0] - 2026-12-03
 
 ### Changed
