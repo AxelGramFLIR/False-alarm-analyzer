@@ -10,6 +10,8 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-03
+
 ### Added
 - **Comment per video with “Cause” and “Action”**: two fields below the video, saved automatically, with suggestions
   from earlier entries. Commented videos show a speech bubble icon (tooltip with the comment); the comment follows the
@@ -108,7 +110,8 @@ Development history of the native Mac app before the first tagged release:
 - Video player with frame stepping, ±5 s, playback speed and loop.
 - Sorting of Cascade event report ZIP files by event type; app icon; numbered workflow buttons in the header.
 
-[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.6.0...HEAD
+[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.7.0...HEAD
+[3.7.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.6.0...v3.7.0
 [3.6.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.5.0...v3.6.0
 [3.5.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.4.0...v3.5.0
 [3.4.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.3.0...v3.4.0
