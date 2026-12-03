@@ -24,6 +24,7 @@ async function writeExcel(m, file) {
     [L.formula, L.formulaText], [L.cameraType, m.cameraModel], [L.cameraName, m.cameraName || '–'],
     [L.sensor, m.sensor], [L.installation, m.site], [L.overall, m.overallText],
   ];
+  if (m.badWeatherText) meta.push([L.badWeather, m.badWeatherText]);
   meta.forEach(([k, v], i) => {
     const r = ws.getRow(i + 2);
     r.getCell(1).value = k;
@@ -31,7 +32,7 @@ async function writeExcel(m, file) {
     if (i === 2 || i === 3 || i >= 5) r.getCell(1).font = { bold: true };
   });
   ws.getCell('B5').numFmt = '0.00';
-  const headerRow = 13;
+  const headerRow = meta.length + 3;
   writeTable(ws, headerRow, [L.eventType, L.trueAlarm, L.falseAlarm, L.unrated, L.total, L.share, L.rate, L.target, L.evaluation],
     m.rows, n => `IF($B$4*$B$5=0,"",C${n}/($B$4*$B$5))`, r => r.rate, m.totalRate, null, { L, withTarget: true, overall: m.overallText });
 

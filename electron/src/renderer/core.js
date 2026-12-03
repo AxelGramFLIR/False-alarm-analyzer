@@ -84,6 +84,7 @@ const S = {
   sheet: null,
   report: null,
   includeCameras: true,
+  includeBadWeather: true,
 };
 
 const allTrees = () => [S.explorer, S.trueTree, S.falseTree].filter(Boolean);
@@ -362,6 +363,18 @@ async function skipCurrent() {
   if (!queue.length) { banner(T('No unrated videos in %@', base(root))); return; }
   const next = nextAfter(currentVideo(), queue);
   if (next) { await ensureExplorerShows(root); await reveal(next); } else await allRated(root);
+}
+
+/** W / button / context menu: toggles "bad weather" for the given videos (default: the current one). */
+async function toggleBadWeather(paths) {
+  const vids = (paths || [currentVideo()]).filter(p => p && isVideo(p));
+  if (!vids.length) return;
+  const st = await api.badWeather(vids[0]);
+  if (!st.available) { banner(T('Bad weather can only be marked for videos in a sorted folder')); return; }
+  const value = !st.value;
+  await api.setBadWeather(vids, value);
+  await reloadAll();
+  banner(value ? T('☁️ Marked as bad weather') : T('Bad weather mark removed'));
 }
 
 async function allRated(root) {

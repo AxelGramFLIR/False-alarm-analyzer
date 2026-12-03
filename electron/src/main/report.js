@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const ops = require('./fileops');
+const flags = require('./flags');
 
 const REPORT_INFO = 'report_info.json';
 const REPORT_SETTINGS = 'report_settings.json';
@@ -25,14 +26,17 @@ function loadReport(selected) {
   const info = readJSON(path.join(infoDir, REPORT_INFO));
   const videoInfo = (info && info.videos) || {};
   const hasCameraData = Object.keys(videoInfo).length > 0;
+  const bad = flags.badWeatherSet(infoDir);
+  const badIn = list => list.filter(v => bad.has(v.name)).length;
 
   const perCamera = new Map();
   const allVideos = [];
   const addCamera = (list, kind) => {
     for (const v of list) {
       const cam = (videoInfo[originalName(v.name)] || {}).source || 'Unknown';
-      const c = perCamera.get(cam) || { t: 0, f: 0, u: 0 };
+      const c = perCamera.get(cam) || { t: 0, f: 0, u: 0, wt: 0, wf: 0, wu: 0 };
       c[kind] += 1;
+      if (bad.has(v.name)) c[`w${kind}`] += 1;
       perCamera.set(cam, c);
     }
   };
@@ -43,13 +47,11 @@ function loadReport(selected) {
     const u = ops.videosIn(d);
     allVideos.push(...t, ...f, ...u);
     addCamera(t, 't'); addCamera(f, 'f'); addCamera(u, 'u');
-    return { type: path.basename(d), t: t.length, f: f.length, u: u.length };
+    return { type: path.basename(d), t: t.length, f: f.length, u: u.length, wt: badIn(t), wf: badIn(f), wu: badIn(u) };
   });
 
-  const collator = new Intl.Collator(undefined, { numeric: true });
   const cameraRows = [...perCamera.entries()]
-    .map(([type, c]) => ({ type, t: c.t, f: c.f, u: c.u }))
-    .sort((a, b) => (a.f !== b.f ? b.f - a.f : collator.compare(a.type, b.type)));
+    .map(([type, c]) => Object.assign({ type }, c));
 
   let first = null;
   let last = null;

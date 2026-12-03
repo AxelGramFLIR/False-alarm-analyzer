@@ -262,14 +262,21 @@ table.report tr.total td { font-weight: 700; border-top: 1px solid var(--border)
 .step-btn { padding: 6px 14px; }
 
 /* validation bar (below the video) */
-.validate-bar { display: flex; align-items: center; gap: 10px; padding: 2px 0; }
+.validate-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 2px 0; }
 .btn.validate { gap: 7px; padding: 7px 14px; font-weight: 600; }
 .btn.validate .key { font-size: 10.5px; padding: 0 5px; margin-left: 2px; }
 .btn.validate.true { color: var(--green); border-color: rgba(31, 157, 58, 0.45); }
 .btn.validate.true:hover { background: rgba(31, 157, 58, 0.08); }
 .btn.validate.false { color: var(--red); border-color: rgba(217, 48, 37, 0.45); }
 .btn.validate.false:hover { background: rgba(217, 48, 37, 0.08); }
-.vb-progress { display: flex; align-items: center; gap: 10px; }
+.btn.validate.weather { color: #3b6ea8; }
+.btn.validate.weather.on { background: #e3eefb; border-color: #8fb4e0; color: #1f5596; }
+.row .weather-ico { color: #3b6ea8; display: inline-flex; margin-right: 4px; }
+.row .weather-ico svg { width: 14px; height: 14px; }
+.vb-progress { display: flex; align-items: center; gap: 10px; flex: 1 0 auto; justify-content: flex-end; white-space: nowrap; }
+.vb-progress .progress { flex: 0 1 160px; min-width: 40px; }
+.validate-bar .btn.validate { white-space: nowrap; flex-shrink: 0; }
+.validate-bar .spacer { display: none; }
 
 /* settings */
 .kb-group h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }

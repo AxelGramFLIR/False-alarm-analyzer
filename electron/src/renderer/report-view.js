@@ -23,7 +23,26 @@ async function loadReport(folder) {
     days: own && own.days > 0 ? own.days : d.days,
     message: d.rows.length ? null : 'No event type folders with videos were found in this folder.',
     showTargets: false,
+    allRows: d.rows,
+    allCameraRows: d.cameraRows,
+    badWeather: sum(d.rows.map(x => ({ t: x.wt, f: x.wf, u: x.wu }))),
   });
+  applyWeatherFilter();
+}
+
+/** Rows used for all calculations: with or without the videos marked as bad weather. */
+function applyWeatherFilter() {
+  const r = S.report;
+  const strip = x => (S.includeBadWeather ? { ...x } : { ...x, t: x.t - x.wt, f: x.f - x.wf, u: x.u - x.wu });
+  r.rows = r.allRows.map(strip);
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  r.cameraRows = r.allCameraRows.map(strip).filter(x => x.t + x.f + x.u > 0)
+    .sort((a, b) => (a.f !== b.f ? b.f - a.f : collator.compare(a.type, b.type)));
+}
+const badWeatherCount = () => { const b = S.report.badWeather; return b.t + b.f + b.u; };
+function badWeatherText() {
+  const n = badWeatherCount();
+  return T(S.includeBadWeather ? '%@ videos with bad weather – included in the calculation' : '%@ videos with bad weather – excluded from the calculation', n);
 }
 
 let saveTimer = null;
@@ -212,7 +231,11 @@ function renderReportSheet() {
         <div style="display:flex;align-items:center;gap:12px">
           <div style="flex:1;display:flex;flex-direction:column;gap:2px">
             ${periodText() ? `<span class="info-line">${icon('calendar')}${esc(T('Period: %@', periodText()))}</span>` : ''}
-            ${hint ? `<span class="info-line">${icon('video')}${esc(hint)}</span>` : ''}</div>
+            ${hint ? `<span class="info-line">${icon('video')}${esc(hint)}</span>` : ''}
+            <label class="check" style="margin-top:4px" title="${esc(T('Mark videos with W or the “Bad weather” button below the video'))}">
+              <input type="checkbox" id="rpIncWeather" ${S.includeBadWeather ? 'checked' : ''}>
+              ${esc(T('Include videos with bad weather in the calculation'))}</label>
+            <span class="info-line" id="rpWeatherInfo">${icon('cloud')}<span></span></span></div>
           <button class="btn" id="rpTargets">${icon('target')}${esc(T('Edit Targets…'))}</button></div>
       </div>
       <div>${segmented('rpGroup', [['eventType', T('By Event Type')], ['camera', T('By Camera')]], r.grouping).replace('class="segmented"', 'class="segmented" style="width:320px"')}</div>
@@ -251,6 +274,12 @@ function renderReportSheet() {
   };
   $('rpReload').onclick = async () => { await loadReport(r.folder); renderReportSheet(); };
   $('rpTargets').onclick = () => toggleTargetEditor();
+  $('rpIncWeather').onchange = e => {
+    S.includeBadWeather = e.target.checked;
+    api.setSetting('includeBadWeather', S.includeBadWeather);
+    applyWeatherFilter();
+    renderReportContent();
+  };
   $('rpIncCam').onchange = e => { S.includeCameras = e.target.checked; api.setSetting('includeCameraReport', S.includeCameras); };
   $('rpXlsx').onclick = () => exportExcel();
   $('rpPdf').onclick = () => exportPDF();
@@ -260,6 +289,8 @@ function renderReportContent() {
   const r = S.report;
   const el = $('rpContent');
   if (!el) return;
+  const wi = $('rpWeatherInfo');
+  if (wi) { wi.hidden = !badWeatherCount(); wi.lastElementChild.textContent = badWeatherText(); }
   if (r.grouping === 'eventType') el.innerHTML = eventSectionHTML(880);
   else if (!r.hasCameraData) {
     el.innerHTML = `<div class="info-line" style="font-size:13px">${icon('info')}${esc(T('No camera data for this folder. Analyze the ZIP file again (⌘O) – the camera of each video is stored automatically.'))}</div>`;
@@ -331,6 +362,7 @@ function excelModel() {
     hasCameraData: r.hasCameraData && S.includeCameras,
     rows: r.rows.map(x => rowModel(x, rate, true)), cameraRows: r.cameraRows.map(x => rowModel(x, cameraRate, false)),
     totalRate: rate(sum(r.rows).f),
+    badWeatherText: badWeatherCount() ? badWeatherText() : null,
     labels: {
       title: T('False Alarm Report'), folder: T('Folder'), period: T('Period'), cameras: T('Number of cameras'), days: T('Days'),
       formula: T('Formula'), formulaText: T('False alarm rate = false alarms ÷ (cameras × days)'), cameraType: T('Camera type'),
@@ -340,7 +372,7 @@ function excelModel() {
       evaluation: T('Evaluation'), noTarget: T('No target'), ok: T('OK'), exceeded: T('Exceeded'), camerasSheet: T('Cameras'),
       cameraTitle: T('False Alarms per Camera'), daysFromReport: T('Days (from sheet Report)'),
       cameraFormulaText: T('False alarms per day = false alarms ÷ days · Total row = false ÷ (cameras × days)'),
-      camera: T('Camera'), perDay: T('False alarms per day'),
+      camera: T('Camera'), perDay: T('False alarms per day'), badWeather: T('Bad weather'),
     },
   };
 }
@@ -377,7 +409,9 @@ function pdfHTML() {
     .page-break { break-before: page; }`;
   const meta = [[T('Folder'), r.folder], [T('Period'), periodText() || '–'], [T('Camera type'), modelTitle()],
     [T('Camera name'), r.cameraName || '–'], [T('Sensor'), T(EVAL.SENSOR_TITLES[r.sensor])], [T('Installation'), T(EVAL.SITE_TITLES[r.site])],
-    [T('Number of cameras'), r.cameras], [T('Days'), r.days], [T('Created'), fmtDate(Date.now())]];
+    [T('Number of cameras'), r.cameras], [T('Days'), r.days]]
+    .concat(badWeatherCount() ? [[T('Bad weather'), badWeatherText()]] : [])
+    .concat([[T('Created'), fmtDate(Date.now())]]);
   return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><style>${css}</style></head><body>
     <h1>${esc(T('False Alarm Report'))}</h1>
     <div class="meta">${meta.map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join('')}</div>

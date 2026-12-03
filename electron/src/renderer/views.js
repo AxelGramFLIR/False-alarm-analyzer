@@ -59,6 +59,7 @@ async function renderValidateBar() {
   const root = await ratingRoot();
   const c = await api.ratingCounts(root);
   const cur = currentVideo();
+  const weather = cur ? await api.badWeather(cur) : { available: false, value: false };
   const pct = c.total ? (100 * c.rated) / c.total : 0;
   const btn = (id, cls, ic, text, action) =>
     `<button class="btn validate ${cls}" id="${id}" ${!c.total ? 'disabled' : ''} title="${esc(withKey(text, action))}">
@@ -67,14 +68,18 @@ async function renderValidateBar() {
     ${btn('vbTrue', 'true', 'check', T('True alarm'), 'rateTrue')}
     ${btn('vbFalse', 'false', 'xcircle', T('False alarm'), 'rateFalse')}
     ${btn('vbSkip', '', 'chevronsRight', cur ? T('Skip') : T('Next unrated video'), 'skip')}
+    <button class="btn validate weather ${weather.value ? 'on' : ''}" id="vbWeather" ${weather.available ? '' : 'disabled'}
+      title="${esc(withKey(T('Bad weather (rain, snow, fog …) – can be excluded in the report'), 'badWeather'))}">
+      ${icon('cloud')}<span>${esc(T('Bad weather'))}</span>${S.keys.badWeather ? `<span class="key">${esc(keyLabel('badWeather'))}</span>` : ''}</button>
     <div class="spacer"></div>
     ${c.total ? `<div class="vb-progress" title="${esc(root)}">
       <span class="muted num">${esc(T('%@ of %@ rated', c.rated, c.total))}</span>
-      <div class="progress" style="width:160px"><div style="width:${pct}%"></div></div></div>`
+      <div class="progress"><div style="width:${pct}%"></div></div></div>`
       : `<span class="caption">${esc(T('Analyze a ZIP file to start the validation'))}</span>`}`;
   $('vbTrue').onclick = () => rateCurrent(true);
   $('vbFalse').onclick = () => rateCurrent(false);
   $('vbSkip').onclick = () => skipCurrent();
+  $('vbWeather').onclick = () => toggleBadWeather();
 }
 
 // ---------------------------------------------------------------- explorer tile
@@ -213,7 +218,7 @@ function renderTree(tree) {
     return `<div class="row ${sel ? 'selected' : ''}" draggable="true" data-i="${i}" title="${esc(tip)}" style="padding-left:${6 + it.depth * 14}px">
       <span class="chev ${tree.expanded.has(n.path) ? 'open' : ''}" ${n.isDir ? 'data-chev="1"' : ''}>${n.isDir ? icon('chevron') : ''}</span>
       <span class="ico ${cls}">${icon(ic)}</span>
-      <span class="label"><div class="name">${esc(n.name)}</div>${date}</span>${badge}</div>`;
+      <span class="label"><div class="name">${esc(n.name)}</div>${date}</span>${n.badWeather ? `<span class="weather-ico" title="${esc(T('Bad weather'))}">${icon('cloud')}</span>` : ''}${badge}</div>`;
   }).join('');
   el.scrollTop = top;
 }
@@ -240,6 +245,7 @@ async function showRowMenu(tree, node) {
     items.push({ id: 'play', label: T('Play') }, { type: 'separator' });
     items.push({ id: 'true', label: videos.length > 1 ? T('Mark %@ Videos as True Alarm', videos.length) : T('Mark as True Alarm') });
     items.push({ id: 'false', label: videos.length > 1 ? T('Mark %@ Videos as False Alarm', videos.length) : T('Mark as False Alarm') });
+    items.push({ type: 'separator' }, { id: 'weather', label: T('Bad weather'), type: 'checkbox', checked: !!node.badWeather });
   }
   if (items.length) items.push({ type: 'separator' });
   items.push({ id: 'show', label: T(fm) });
@@ -248,6 +254,7 @@ async function showRowMenu(tree, node) {
   else if (id === 'mkclass') createClassFolders(node.path);
   else if (id === 'play') select(tree, node.path);
   else if (id === 'true' || id === 'false') classify(videos, id === 'true');
+  else if (id === 'weather') toggleBadWeather(videos);
   else if (id === 'show') api.showItems(targets);
 }
 

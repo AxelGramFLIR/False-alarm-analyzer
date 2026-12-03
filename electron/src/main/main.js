@@ -8,6 +8,7 @@ const guide = require('../shared/guide');
 const KEYS = require('../shared/keybindings');
 const ops = require('./fileops');
 const report = require('./report');
+const flags = require('./flags');
 const { sortZip } = require('./sorter');
 const { writeExcel } = require('./excel');
 
@@ -111,6 +112,8 @@ function buildMenu() {
       { label: tr('Mark as True Alarm') + hint('rateTrue'), click: action('rateTrue') },
       { label: tr('Mark as False Alarm') + hint('rateFalse'), click: action('rateFalse') },
       { label: tr('Skip / next unrated video') + hint('skip'), click: action('skip') },
+      { type: 'separator' },
+      { label: tr('Bad weather') + hint('badWeather'), click: action('badWeather') },
     ],
   });
   template.push({
@@ -244,7 +247,16 @@ handle('ui:contextMenu', items => new Promise(resolve => {
   Menu.buildFromTemplate(build(items)).popup({ window: win, callback: () => setTimeout(() => resolve(chosen), 0) });
 }));
 
-handle('fs:list', (dir, sort) => ops.listDir(dir, sort));
+handle('fs:list', (dir, sort) => {
+  const list = ops.listDir(dir, sort);
+  const video = list.find(e => !e.isDir);
+  const root = video && flags.rootOf(video.path);
+  if (root) {
+    const bad = flags.badWeatherSet(root);
+    for (const e of list) if (!e.isDir && bad.has(e.name)) e.badWeather = true;
+  }
+  return list;
+});
 handle('fs:isDir', p => ops.isDir(p));
 handle('fs:exists', p => ops.exists(p));
 handle('fs:parent', p => path.dirname(p));
@@ -255,15 +267,29 @@ handle('fs:transfer', (paths, dir) => {
   const r = ops.transferAll(paths, dir);
   r.moves.forEach(m => log(`[${m.copied ? 'COPY' : 'MOVE'}] ${m.from} -> ${m.to}`));
   r.errors.forEach(e => log(`[ERROR] transfer ${e.path}: ${e.message}`));
+  flags.followMoves(r.moves);
   return r;
 });
 handle('fs:classify', (paths, asTrue) => {
   const r = ops.classify(paths, asTrue);
   r.moves.forEach(m => log(`[CLASSIFY] ${path.basename(m.from)} -> ${asTrue ? 'true' : 'false'} alarm`));
   r.errors.forEach(e => log(`[ERROR] classify ${e.path}: ${e.message}`));
+  flags.followMoves(r.moves);
   return r;
 });
-handle('fs:undo', moves => { const r = ops.undo(moves); log(`[UNDO] ${r.restored.length} files`); return r; });
+handle('fs:undo', moves => {
+  const r = ops.undo(moves);
+  const restored = new Set(r.restored);
+  flags.followMoves(moves.filter(m => restored.has(m.from)).map(m => ({ from: m.to, to: m.from, copied: false })));
+  log(`[UNDO] ${r.restored.length} files`);
+  return r;
+});
+handle('flags:badWeather', p => ({ available: !!flags.rootOf(p), value: flags.isBadWeather(p) }));
+handle('flags:setBadWeather', (paths, value) => {
+  const n = flags.setBadWeather(paths, value);
+  log(`[WEATHER] ${value ? 'set' : 'cleared'} ${n}: ${paths.map(p => path.basename(p)).join(', ')}`);
+  return n;
+});
 handle('fs:unrated', (root, sort) => ops.unratedVideos(root, sort));
 handle('fs:ratingCounts', root => ops.ratingCounts(root));
 handle('fs:guessFolder', (root, last) => ops.guessFolder(root, last));

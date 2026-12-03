@@ -12,6 +12,7 @@
     { id: 'rateTrue', scope: 'app', group: 'validation', label: 'Mark as True Alarm', mac: 'T', win: 'T' },
     { id: 'rateFalse', scope: 'app', group: 'validation', label: 'Mark as False Alarm', mac: 'F', win: 'F' },
     { id: 'skip', scope: 'app', group: 'validation', label: 'Skip / next unrated video', mac: 'S', win: 'S' },
+    { id: 'badWeather', scope: 'app', group: 'validation', label: 'Mark as bad weather (toggle)', mac: 'W', win: 'W' },
     { id: 'playPause', scope: 'app', group: 'player', label: 'Play / pause', mac: 'Space', win: 'Space' },
     { id: 'back5', scope: 'app', group: 'player', label: 'Back 5 seconds', mac: 'J', win: 'J' },
     { id: 'fwd5', scope: 'app', group: 'player', label: 'Forward 5 seconds', mac: 'L', win: 'L' },

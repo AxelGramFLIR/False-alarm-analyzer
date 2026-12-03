@@ -15,6 +15,7 @@ const KEY_ACTIONS = {
   rateTrue: () => rateCurrent(true),
   rateFalse: () => rateCurrent(false),
   skip: () => skipCurrent(),
+  badWeather: () => toggleBadWeather(),
   playPause: () => togglePlay(),
   back5: () => jump(-5),
   fwd5: () => jump(5),
@@ -55,6 +56,7 @@ function onMenu(action) {
     rateTrue: () => rateCurrent(true),
     rateFalse: () => rateCurrent(false),
     skip: () => skipCurrent(),
+    badWeather: () => toggleBadWeather(),
     undo: () => undo(),
     toggleLog: () => setShowLog(!S.showLog),
   };
@@ -74,6 +76,7 @@ async function init() {
   S.sorter.status = T('Ready');
   S.sorter.format = SET.reportFormat || 'cascade';
   S.includeCameras = SET.includeCameraReport !== false;
+  S.includeBadWeather = SET.includeBadWeather !== false;
   let root = SET.explorerRoot;
   if (!root || !(await api.isDir(root))) root = INFO.downloads;
   S.explorer = newTree(root, 'explorer');

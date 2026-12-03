@@ -46,6 +46,7 @@
         "Below the video are the buttons “True alarm”, “False alarm” and “Skip” together with the progress (e.g. “51 of 77 rated”). Fastest way: the keys T (true) and F (false) – the video is moved and the next unrated video starts automatically; S skips.",
         "Nothing selected yet? “Next unrated video” (or S) starts with the first unrated video. The keys can be changed in the settings (gear).",
         "Made a mistake? {MOD}Z undoes the last move or rating.",
+        "Bad weather (rain, snow, fog …)? Press W or “Bad weather” below the video – the video gets a cloud icon. Press again to remove the mark. The mark stays when the video is rated or moved.",
         "The folder names “true alarm” / “false alarm” are always English, in every app language."
       ]
     },
@@ -69,6 +70,7 @@
         "False alarm rate = false alarms ÷ (number of cameras × days). Per camera: false alarms ÷ days.",
         "Number of cameras and days are prefilled from the event report and can be changed. Important: only cameras with events are counted – enter the real number of cameras of the installation.",
         "“Export to Excel…” creates an .xlsx with the sheets “Report” and “Cameras”. The values are formulas, so changing cameras (B4) or days (B5) recalculates everything.",
+        "“Include videos with bad weather in the calculation”: without the check mark, all videos marked as bad weather are left out of every number, rate and evaluation (also in Excel and PDF).",
         "“Export PDF…” creates a PDF with tables and charts. The check box “Include false alarms per camera in export” decides whether the camera table is added to the PDF and as a separate Excel sheet."
       ]
     },
@@ -142,6 +144,7 @@
         "Unter dem Video stehen die Buttons „True alarm“, „False alarm“ und „Überspringen“ sowie der Fortschritt (z. B. „51 von 77 bewertet“). Am schnellsten geht es mit den Tasten T (True) und F (False) – das Video wird verschoben und das nächste unbewertete startet automatisch; S überspringt.",
         "Noch nichts ausgewählt? „Nächstes unbewertetes Video“ (oder S) beginnt mit dem ersten unbewerteten Video. Die Tasten lassen sich in den Einstellungen (Zahnrad) ändern.",
         "Vertan? {MOD}Z macht das letzte Verschieben bzw. die letzte Bewertung rückgängig.",
+        "Schlechte Wetterverhältnisse (Regen, Schnee, Nebel …)? Taste W oder „Schlechtes Wetter“ unter dem Video – das Video bekommt ein Wolken-Symbol. Erneut drücken entfernt die Markierung. Sie bleibt erhalten, wenn das Video bewertet oder verschoben wird.",
         "Die Ordnernamen „true alarm“ / „false alarm“ sind in jeder App-Sprache englisch."
       ]
     },
@@ -165,6 +168,7 @@
         "Fehlalarmrate = Fehlalarme ÷ (Anzahl Kameras × Tage). Pro Kamera: Fehlalarme ÷ Tage.",
         "Anzahl Kameras und Tage werden aus dem Ereignisbericht vorausgefüllt und können geändert werden. Wichtig: Gezählt werden nur Kameras mit Ereignissen – tragen Sie die tatsächliche Kameraanzahl der Anlage ein.",
         "„Als Excel exportieren…“ erstellt eine .xlsx mit den Blättern „Report“ und „Cameras“. Die Werte sind Formeln – ändern Sie Kameras (B4) oder Tage (B5), wird alles neu berechnet.",
+        "„Videos mit schlechtem Wetter in der Berechnung berücksichtigen“: Ohne Häkchen werden alle als schlechtes Wetter markierten Videos bei allen Zahlen, Raten und Bewertungen weggelassen (auch in Excel und PDF).",
         "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen. Mit dem Häkchen „Fehlalarme pro Kamera in den Export aufnehmen“ legen Sie fest, ob die Kamera-Tabelle im PDF und als eigenes Excel-Blatt enthalten ist."
       ]
     },
@@ -238,6 +242,7 @@
         "Sous la vidéo se trouvent les boutons « Vraie alarme », « Fausse alarme » et « Passer » ainsi que la progression (p. ex. « 51 sur 77 évaluées »). Le plus rapide : touches T (vraie) et F (fausse) – la vidéo est déplacée et la suivante non évaluée démarre automatiquement ; S passe.",
         "Rien de sélectionné ? « Vidéo non évaluée suivante » (ou S) commence par la première vidéo non évaluée. Les touches se modifient dans les réglages (roue dentée).",
         "Une erreur ? {MOD}Z annule le dernier déplacement ou la dernière évaluation.",
+        "Mauvais temps (pluie, neige, brouillard …) ? Touche W ou « Mauvais temps » sous la vidéo – la vidéo reçoit une icône nuage. Appuyer à nouveau supprime la marque. Elle est conservée lorsque la vidéo est évaluée ou déplacée.",
         "Les noms de dossiers « true alarm » / « false alarm » restent en anglais, quelle que soit la langue de l’app."
       ]
     },
@@ -261,6 +266,7 @@
         "Taux de fausses alarmes = fausses alarmes ÷ (nombre de caméras × jours). Par caméra : fausses alarmes ÷ jours.",
         "Le nombre de caméras et de jours est prérempli à partir du rapport et peut être modifié. Important : seules les caméras ayant des événements sont comptées – saisissez le nombre réel de caméras de l’installation.",
         "« Exporter vers Excel… » crée un fichier .xlsx avec les feuilles « Report » et « Cameras ». Les valeurs sont des formules : modifier les caméras (B4) ou les jours (B5) recalcule tout.",
+        "« Inclure les vidéos par mauvais temps dans le calcul » : sans la coche, toutes les vidéos marquées mauvais temps sont exclues de tous les chiffres, taux et évaluations (aussi dans Excel et PDF).",
         "« Exporter en PDF… » crée un PDF avec tableaux et graphiques. La case « Inclure les fausses alarmes par caméra dans l’export » détermine si le tableau des caméras figure dans le PDF et comme feuille Excel séparée."
       ]
     },

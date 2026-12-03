@@ -14,7 +14,7 @@ Available in English, German and French, for **Windows and macOS**.
 | Folder | Content |
 |---|---|
 | [`electron/`](electron) | **Windows + macOS app** (Electron) – the version published as release |
-| repository root (`*.swift`, `build.sh`) | Native macOS app (SwiftUI) – legacy, feature level 3.1 (no settings / configurable shortcuts) |
+| repository root (`*.swift`, `build.sh`) | Native macOS app (SwiftUI) – legacy, feature level 3.1 (no settings / configurable shortcuts / bad weather) |
 
 ## Installation
 
@@ -39,8 +39,11 @@ The app is not code-signed. **Windows:** SmartScreen → “More info” → “
 2. **Rate the videos** – below the video player are the buttons **True alarm** / **False alarm** / **Skip** with the
    progress (“51 of 77 rated”). Keys **T** / **F** / **S**; the next unrated video starts automatically,
    ⌘Z / Ctrl+Z undoes. Videos can also be dragged into the true/false tiles.
+   **Bad weather** (key **W**, button or context menu) marks videos recorded in rain, snow, fog etc. (cloud icon;
+   stored in `video_flags.json` in the sorted folder).
 3. **Report…** (button in the header) – false alarm rate per event type and per camera, evaluation against the
-   target values, Excel and PDF export (check box: include false alarms per camera).
+   target values, Excel and PDF export. Check boxes: *include videos with bad weather in the calculation* and
+   *include false alarms per camera in export*.
 
 The header also contains the language (globe), **settings** (gear) and the user guide (?).
 
@@ -62,6 +65,7 @@ If the wrong format is selected, the app says so. FLUX cameras are taken from th
 | Report | ⌘E | Ctrl+E |
 | Undo | ⌘Z | Ctrl+Z |
 | Mark true / false alarm, skip | T / F / S | T / F / S |
+| Mark bad weather (on / off) | W | W |
 | Play / pause · frame · ±5 s | Space · , / . · J / L | Space · , / . · J / L |
 | Multiple selection | ⌘-click / ⇧-click | Ctrl-click / Shift-click |
 | Show log | ⇧⌘L | Ctrl+Shift+L |

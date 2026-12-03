@@ -14,6 +14,7 @@ const { execFileSync } = require('child_process');
 const ffmpeg = require('ffmpeg-static');
 const ops = require('../src/main/fileops');
 const report = require('../src/main/report');
+const flags = require('../src/main/flags');
 const { writeExcel } = require('../src/main/excel');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'faa-test-'));
@@ -146,6 +147,20 @@ function makeZip(file) {
   const fo = rep.rows.find(x => x.type === 'Fallen_Object');
   ok(fo.f === 1 && fo.u === 1 && rep.cameras === 3 && rep.days === 7, 'report rows / cameras / days');
   ok(rep.hasCameraData && rep.cameraRows.find(c => c.type === 'K104_s').t === 2, 'camera rows incl. duplicate name');
+  // --- bad weather flags: follow moves and undo, counted separately in the report
+  const fa1 = path.join(out, 'Fallen_Object', 'false alarm', 'a1.mp4');
+  ok(flags.setBadWeather([fa1], true) === 1 && flags.isBadWeather(fa1), 'set bad weather');
+  const r3 = ops.classify([fa1], true);
+  flags.followMoves(r3.moves);
+  const ta1 = path.join(out, 'Fallen_Object', 'true alarm', 'a1.mp4');
+  ok(flags.isBadWeather(ta1), 'bad weather follows classify');
+  ops.undo(r3.moves);
+  flags.followMoves(r3.moves.map(m => ({ from: m.to, to: m.from, copied: false })));
+  ok(flags.isBadWeather(fa1), 'bad weather follows undo');
+  const wfo = report.loadReport(out).rows.find(x => x.type === 'Fallen_Object');
+  ok(wfo.f === 1 && wfo.wf === 1 && wfo.wt === 0, 'report counts bad weather');
+  flags.setBadWeather([fa1], false);
+  ok(!fs.existsSync(path.join(out, flags.FLAGS_FILE)), 'flags file removed when empty');
   report.saveSettings(out, { cameraModel: 'xml2', cameras: 20, days: 7 });
   ok(report.loadReport(out).settings.cameraModel === 'xml2', 'report settings persisted');
 

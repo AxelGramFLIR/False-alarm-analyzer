@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('api', {
   undo: moves => invoke('fs:undo', moves),
   unrated: (root, sort) => invoke('fs:unrated', root, sort),
   ratingCounts: root => invoke('fs:ratingCounts', root),
+  badWeather: p => invoke('flags:badWeather', p),
+  setBadWeather: (paths, value) => invoke('flags:setBadWeather', paths, value),
   guessFolder: (root, last) => invoke('fs:guessFolder', root, last),
   join: (base, ...parts) => invoke('fs:pathFor', base, ...parts),
   showItems: paths => invoke('shell:showItems', paths),

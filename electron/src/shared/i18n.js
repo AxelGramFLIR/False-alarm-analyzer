@@ -2,6 +2,16 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "Bad weather": ["Schlechtes Wetter", "Mauvais temps"],
+  "Mark as bad weather (toggle)": ["Als schlechtes Wetter markieren (ein/aus)", "Marquer mauvais temps (activer/désactiver)"],
+  "Bad weather (rain, snow, fog …) – can be excluded in the report": ["Schlechte Wetterverhältnisse (Regen, Schnee, Nebel …) – kann in der Auswertung ausgeschlossen werden", "Mauvaises conditions météo (pluie, neige, brouillard …) – peuvent être exclues du rapport"],
+  "Bad weather can only be marked for videos in a sorted folder": ["Schlechtes Wetter kann nur für Videos in einem sortierten Ordner markiert werden", "Le mauvais temps ne peut être marqué que pour des vidéos d’un dossier trié"],
+  "☁️ Marked as bad weather": ["☁️ Als schlechtes Wetter markiert", "☁️ Marqué comme mauvais temps"],
+  "Bad weather mark removed": ["Markierung „Schlechtes Wetter“ entfernt", "Marque « mauvais temps » supprimée"],
+  "Include videos with bad weather in the calculation": ["Videos mit schlechtem Wetter in der Berechnung berücksichtigen", "Inclure les vidéos par mauvais temps dans le calcul"],
+  "Mark videos with W or the “Bad weather” button below the video": ["Videos mit W oder dem Button „Schlechtes Wetter“ unter dem Video markieren", "Marquez les vidéos avec W ou le bouton « Mauvais temps » sous la vidéo"],
+  "%@ videos with bad weather – included in the calculation": ["%@ Videos mit schlechtem Wetter – in der Berechnung enthalten", "%@ vidéos par mauvais temps – incluses dans le calcul"],
+  "%@ videos with bad weather – excluded from the calculation": ["%@ Videos mit schlechtem Wetter – nicht in der Berechnung enthalten", "%@ vidéos par mauvais temps – exclues du calcul"],
   "Settings": ["Einstellungen", "Réglages"],
   "Settings…": ["Einstellungen…", "Réglages…"],
   "Skip / next unrated video": ["Überspringen / nächstes unbewertetes Video", "Passer / vidéo non évaluée suivante"],
