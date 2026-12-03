@@ -10,6 +10,8 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-03
+
 ### Added
 - **Bad weather mark per video**: key **W** (configurable), button “Bad weather” below the video or context menu.
   Marked videos show a cloud icon; the mark follows the video when it is rated, moved or the action is undone
@@ -75,7 +77,8 @@ Development history of the native Mac app before the first tagged release:
 - Video player with frame stepping, ±5 s, playback speed and loop.
 - Sorting of Cascade event report ZIP files by event type; app icon; numbered workflow buttons in the header.
 
-[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/AxelGramFLIR/False-alarm-analyzer/releases/tag/v3.0.0

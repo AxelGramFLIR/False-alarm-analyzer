@@ -1,6 +1,6 @@
 {
   "name": "false-alarm-analyzer",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Sort, browse and rate event videos from traffic incident detection reports",
   "main": "src/main/main.js",
   "scripts": {
