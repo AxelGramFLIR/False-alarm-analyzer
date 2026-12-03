@@ -54,6 +54,10 @@ function makeZip(file) {
   ok(guide.shortcuts('de', 'win32').list[0].keys === 'Strg+O', 'windows shortcuts');
   ok(guide.shortcuts('en', 'darwin').list[0].keys === '⌘O', 'mac shortcuts');
   ok(!JSON.stringify(guide.sections('en', 'win32')).includes('⌘'), 'no ⌘ in Windows guide');
+  const ids = l => guide.sections(l, 'darwin').map(x => x.id).join();
+  ok(ids('en') === ids('de') && ids('en') === ids('fr'), 'guide chapters equal in all languages');
+  ok(guide.sections('en', 'darwin').filter(x => x.shot).every(x => ['en', 'de', 'fr'].every(l =>
+    fs.existsSync(path.join(__dirname, '..', 'src', 'renderer', 'assets', 'guide', l, `${x.shot}.jpg`)))), 'guide screenshots exist');
   ok(ev.incidentFromEventType('Level_of_Service_4') === 'queue', 'LoS -> queue');
   ok(ev.defaultTarget('fallenObjects', 'outdoor', 'visual') === 0.25, 'target table');
   ok(parseEventDate('19 Nov. 2026 um 14:28:44').getHours() === 14, 'date parse');

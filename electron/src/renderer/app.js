@@ -32,7 +32,8 @@ function onKey(e) {
   if (S.sheet) {
     if (e.key === 'Escape') {
       const pop = $('rpPopover');
-      if (pop && !pop.hidden) pop.hidden = true; else closeSheet();
+      if ($('r2Overlay')) closeReport2();
+      else if (pop && !pop.hidden) pop.hidden = true; else closeSheet();
     }
     return;
   }
@@ -77,6 +78,7 @@ async function init() {
   S.sorter.status = T('Ready');
   S.sorter.format = SET.reportFormat || 'cascade';
   S.includeCameras = SET.includeCameraReport !== false;
+  S.excelCameras = SET.excelCameraSheet != null ? SET.excelCameraSheet !== false : S.includeCameras;
   S.pdfCause = SET.pdfCause !== false;
   S.pdfAction = SET.pdfAction !== false;
   S.includeBadWeather = SET.includeBadWeather !== false;

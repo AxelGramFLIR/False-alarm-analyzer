@@ -108,6 +108,12 @@ cd electron && npm install && cd ..   # once: provides ffmpeg for the FLUX AVI c
 ./build.sh                            # builds and installs /Applications/False alarm analyzer.app
 ```
 
+### User guide screenshots
+The screenshots in the user guide (`electron/src/renderer/assets/guide/<lang>/`) are created from synthetic demo data:
+```bash
+cd electron && ./scripts/guide-screenshots.sh        # all languages, or e.g. ./scripts/guide-screenshots.sh de
+```
+
 ## Versioning
 
 - One version number for both apps: `version` in [`electron/package.json`](electron/package.json)

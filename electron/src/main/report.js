@@ -35,7 +35,7 @@ function loadReport(selected) {
       const c = commentMap[v.name];
       if (!c) continue;
       const camera = (videoInfo[originalName(v.name)] || {}).source || '';
-      comments.push({ video: v.name, type, rating, camera, cause: c.cause, action: c.action, badWeather: bad.has(v.name) });
+      comments.push({ video: v.name, type, rating, camera, cause: c.cause, action: c.action, image: c.image ? path.join(infoDir, '.report_images', c.image) : '', badWeather: bad.has(v.name) });
     }
   };
 

@@ -84,6 +84,7 @@ const S = {
   sheet: null,
   report: null,
   includeCameras: true,
+  excelCameras: true,
   pdfCause: true,
   pdfAction: true,
   includeBadWeather: true,

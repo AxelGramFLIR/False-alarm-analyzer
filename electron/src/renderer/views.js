@@ -93,7 +93,32 @@ async function flushComment() {
   c.pending = null;
   await api.setComment(path, value);
   const node = S.explorer && [...S.explorer.cache.values()].flat().find(n => same(n.path, path));
-  if (node) { node.comment = value.cause || value.action ? value : null; renderTree(S.explorer); }
+  if (node) { node.comment = value.cause || value.action || value.image ? value : null; renderTree(S.explorer); }
+}
+
+/** Captures the visible video frame (paused at the current position) as still image for the Project Report. */
+async function saveSnapshot() {
+  const cur = S.comment.path;
+  const v = $('video');
+  if (!cur || !same(cur, S.player.current)) { banner(T('Play the video first, then pause at the right moment')); return; }
+  v.pause();
+  const r = v.getBoundingClientRect();
+  // only the image area (object-fit: contain), without black bars and player controls
+  const ratio = v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : r.width / r.height;
+  let w = r.width; let h = w / ratio;
+  if (h > r.height) { h = r.height; w = h * ratio; }
+  const rect = { x: r.x + (r.width - w) / 2, y: r.y + (r.height - h) / 2, width: w, height: h };
+  const controls = v.controls;
+  v.controls = false;
+  await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
+  const name = await api.saveSnapshot(cur, rect);
+  v.controls = controls;
+  if (!name) return;
+  S.comment.image = name;
+  S.comment.pending = { path: cur, value: { cause: $('cmCause').value, action: $('cmAction').value, image: name } };
+  await flushComment();
+  banner(T('📷 Still image saved for the report'));
+  renderCommentBar();
 }
 
 async function renderCommentBar() {
@@ -104,15 +129,27 @@ async function renderCommentBar() {
   await flushComment();
   const c = cur ? await api.comment(cur) : { available: false, cause: '', action: '', suggestions: { cause: [], action: [] } };
   S.comment.path = c.available ? cur : null;
+  S.comment.image = c.image || '';
   const dis = c.available ? '' : 'disabled';
   const field = (id, label, value, list) => `<label class="cm-field"><span class="cm-label">${label}:</span>
     <input class="field" id="${id}" list="${id}List" ${dis} value="${esc(value)}" spellcheck="false"
       placeholder="${esc(c.available ? T('optional') : T('Select a video in a sorted folder'))}">
     <datalist id="${id}List">${list.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>`;
-  bar.innerHTML = `${icon('message')}${field('cmCause', 'Cause', c.cause, c.suggestions.cause)}${field('cmAction', 'Action', c.action, c.suggestions.action)}`;
+  bar.innerHTML = `${icon('message')}${field('cmCause', 'Cause', c.cause, c.suggestions.cause)}${field('cmAction', 'Action', c.action, c.suggestions.action)}
+    <button class="icon-btn ${c.image ? 'on' : ''}" id="cmSnap" ${dis}
+      title="${esc(c.image ? T('Still image saved for the report – click to replace, right-click to remove') : T('Save the current frame as still image for the report (Project Report)'))}">${icon('camera')}</button>`;
+  $('cmSnap').onclick = () => saveSnapshot();
+  $('cmSnap').oncontextmenu = async e => {
+    e.preventDefault();
+    if (!S.comment.image || !S.comment.path) return;
+    S.comment.image = '';
+    S.comment.pending = { path: S.comment.path, value: { cause: $('cmCause').value, action: $('cmAction').value, image: '' } };
+    await flushComment();
+    renderCommentBar();
+  };
   const onInput = () => {
     if (!S.comment.path) return;
-    S.comment.pending = { path: S.comment.path, value: { cause: $('cmCause').value, action: $('cmAction').value } };
+    S.comment.pending = { path: S.comment.path, value: { cause: $('cmCause').value, action: $('cmAction').value, image: S.comment.image } };
     clearTimeout(S.comment.timer);
     S.comment.timer = setTimeout(flushComment, 600);
   };

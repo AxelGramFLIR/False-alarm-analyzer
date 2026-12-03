@@ -177,25 +177,56 @@ async function startSort() {
 }
 
 // ---------------------------------------------------------------- guide
+/** Guide text → HTML: ⟦Button⟧, ⟨Key⟩ and ⟨@action⟩ (configured shortcut) are shown like in the app. */
+function guideText(s) {
+  return esc(s)
+    .replace(/⟦(.+?)⟧/g, '<span class="g-btn">$1</span>')
+    .replace(/⟨@(\w+)⟩/g, (_m, id) => (S.keys[id] ? `<kbd>${esc(keyLabel(id))}</kbd>` : ''))
+    .replace(/⟨(.+?)⟩/g, '<kbd>$1</kbd>');
+}
+
 function renderGuideSheet() {
   const secs = GUIDE.sections(S.lang, INFO.platform);
   const sc = GUIDE.shortcuts(S.lang, INFO.platform);
   const multi = sc.list[sc.list.length - 1];
-  sc.list = KEYS.ACTIONS.filter(a => S.keys[a.id]).map(a => ({ keys: keyLabel(a.id), text: T(a.label) })).concat([multi]);
+  const cur = secs.find(x => x.id === S.guideChapter) || secs[0];
+  const idx = secs.indexOf(cur);
   const langSelect = `<select class="inline" id="gdLang">${I18N.LANGUAGES.map(l =>
     `<option value="${l.code}" ${l.code === S.lang ? 'selected' : ''}>${l.name}</option>`).join('')}</select>`;
+  const shortcutsHTML = () => {
+    const groups = KEYS.GROUPS.map(g => {
+      const rows = KEYS.ACTIONS.filter(a => a.group === g.id && S.keys[a.id]).map(a => [keyLabel(a.id), T(a.label)]);
+      if (g.id === 'explorer') rows.push([multi.keys, multi.text]);
+      return rows.length ? `<div class="g-sc"><h4>${esc(T(g.label))}</h4>${rows.map(([k, t]) => `<div><kbd>${esc(k)}</kbd><span>${esc(t)}</span></div>`).join('')}</div>` : '';
+    }).join('');
+    return `<div class="g-sc-grid">${groups}</div>
+      <div><button class="btn" id="gdKeys">${icon('gear')}${esc(T('Change shortcuts…'))}</button></div>`;
+  };
+  const shot = cur.shot ? `<figure class="g-shot"><img src="assets/guide/${S.lang}/${cur.shot}.jpg" alt=""
+      onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/guide/en/${cur.shot}.jpg'}else{this.closest('figure').remove()}"></figure>` : '';
   const sheet = $('sheet');
-  sheet.style.width = '740px';
+  sheet.style.width = '1040px';
   sheet.innerHTML = `${sheetHead('book', T('False alarm analyzer Guide'), `<span class="caption">${esc(T('Version %@', INFO.version))}</span>` + langSelect)}
-    <div class="sheet-body" style="height:calc(100vh - 160px)">
-      ${secs.map(s => `<div class="card guide-sec"><h3>${icon(GUIDE_ICONS[s.icon] || 'info')}${esc(s.title)}</h3>
-        ${s.intro ? `<p>${esc(s.intro)}</p>` : ''}<ul>${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}
-      <div class="card guide-sec"><h3>${icon('keyboard')}${esc(sc.title)}</h3>
-        <div class="sc-grid">${sc.list.map(x => `<span class="key">${esc(x.keys)}</span><span>${esc(x.text)}</span>`).join('')}</div>
-        <div class="caption" style="margin-top:8px">${esc(T('Shortcuts can be changed in the settings (gear button).'))}</div></div>
+    <div class="guide">
+      <nav class="g-nav">${secs.map((x, i) => `<button class="${x === cur ? 'on' : ''}" data-ch="${x.id}">${icon(x.icon)}<span>${esc(x.title)}</span></button>`).join('')}</nav>
+      <article class="g-main" id="gdMain">
+        <h2>${icon(cur.icon)}${esc(cur.title)}</h2>
+        ${cur.lead ? `<p class="g-lead">${guideText(cur.lead)}</p>` : ''}
+        ${shot}
+        ${cur.steps.length ? `<ol class="g-steps">${cur.steps.map(x => `<li>${guideText(x)}</li>`).join('')}</ol>` : ''}
+        ${cur.points.length ? `<ul class="g-points">${cur.points.map(x => `<li>${guideText(x)}</li>`).join('')}</ul>` : ''}
+        ${cur.shortcuts ? shortcutsHTML() : ''}
+        ${cur.details.length ? `<details class="g-details"><summary>${esc(T('More details'))}</summary><ul>${cur.details.map(x => `<li>${guideText(x)}</li>`).join('')}</ul></details>` : ''}
+        <div class="g-pager">
+          ${idx > 0 ? `<button class="btn" data-ch="${secs[idx - 1].id}">← ${esc(secs[idx - 1].title)}</button>` : '<span></span>'}
+          ${idx < secs.length - 1 ? `<button class="btn primary" data-ch="${secs[idx + 1].id}">${esc(secs[idx + 1].title)} →</button>` : ''}
+        </div>
+      </article>
     </div>`;
   bindClose();
   $('gdLang').onchange = e => setLanguage(e.target.value);
+  sheet.querySelectorAll('[data-ch]').forEach(b => { b.onclick = () => { S.guideChapter = b.dataset.ch; renderGuideSheet(); $('gdMain').scrollTop = 0; }; });
+  if ($('gdKeys')) $('gdKeys').onclick = () => openSheet('settings');
 }
 
 // ---------------------------------------------------------------- settings
@@ -228,6 +259,8 @@ function renderSettingsSheet() {
       <div class="card settings-form">
         <b>${esc(T('Language'))}</b><div>${langSelect}</div>
         <b>${esc(T('Appearance'))}</b><div>${segmented('stAppearance', [['system', T('System')], ['light', T('Light')], ['dark', T('Dark')]], SET.appearance || 'system')}</div>
+        <b>${esc(T('Letterhead'))}</b><div>${segmented('stLetterhead', LETTERHEADS.map(l => [l.id, l.name]), letterhead().id)}
+          <div class="caption" style="margin-top:4px">${esc(T('Logo, address, header / footer and accent colour of the PDF reports'))}</div></div>
         <b>${esc(T('Name in report'))}</b>
         <div><input class="field" id="stAuthor" style="width:260px" placeholder="${esc(T('e.g. Max Mustermann'))}" value="${esc(reportAuthor())}">
           <div class="caption" style="margin-top:4px">${esc(T('Shown in the letterhead of the PDF report'))}</div></div>
@@ -240,6 +273,9 @@ function renderSettingsSheet() {
     <div class="sheet-foot"><button class="btn" id="kbResetAll">${esc(T('Reset all shortcuts'))}</button></div>`;
   bindClose();
   $('stLang').onchange = e => setLanguage(e.target.value);
+  $('stLetterhead').querySelectorAll('button').forEach(b => {
+    b.onclick = () => { SET.letterhead = b.dataset.v; api.setSetting('letterhead', b.dataset.v); renderSettingsSheet(); };
+  });
   $('stAppearance').querySelectorAll('button').forEach(b => { b.onclick = () => setAppearance(b.dataset.v); });
   $('stAuthor').oninput = e => { SET.reportAuthor = e.target.value.trim(); api.setSetting('reportAuthor', SET.reportAuthor); };
   sheet.querySelectorAll('[data-kb]').forEach(b => { b.onclick = () => startRecording(b.dataset.kb); });

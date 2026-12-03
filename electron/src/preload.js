@@ -43,6 +43,16 @@ contextBridge.exposeInMainWorld('api', {
   exportExcel: (model, dir) => invoke('export:excel', model, dir),
   exportPDF: (html, dir) => invoke('export:pdf', html, dir),
   previewPDF: html => invoke('preview:pdf', html),
+  exportPDF2: (html, dir) => invoke('export:pdf2', html, dir),
+  previewPDF2: html => invoke('preview:pdf2', html),
+  previewHTML: (html, title) => invoke('preview:html', html, title),
+  report2Load: (dir, project) => invoke('report2:load', dir, project),
+  report2Save: (dir, data) => invoke('report2:save', dir, data),
+  report2Project: name => invoke('report2:project', name),
+  report2Commit: (name, revision, snapshot) => invoke('report2:commit', name, revision, snapshot),
+  report2RemoveHistory: (name, period) => invoke('report2:removeHistory', name, period),
+  saveSnapshot: (video, rect) => invoke('snapshot:save', video, rect),
+  snapshotPath: (root, name) => invoke('snapshot:path', root, name),
 
   /** Real path of a file dropped from the Finder / File Explorer. */
   pathForFile: file => { try { return webUtils.getPathForFile(file); } catch (_) { return null; } },

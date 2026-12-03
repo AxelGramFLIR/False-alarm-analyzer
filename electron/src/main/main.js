@@ -9,6 +9,7 @@ const KEYS = require('../shared/keybindings');
 const ops = require('./fileops');
 const report = require('./report');
 const flags = require('./flags');
+const report2 = require('./report2');
 const { sortZip } = require('./sorter');
 const { writeExcel } = require('./excel');
 
@@ -196,8 +197,19 @@ function createWindow() {
     win.webContents.once('did-finish-load', () => setTimeout(async () => {
       if (process.env.FAA_SCRIPT) await win.webContents.executeJavaScript(process.env.FAA_SCRIPT).catch(e => log(String(e)));
       setTimeout(async () => {
-        const img = await win.webContents.capturePage();
-        fs.writeFileSync(process.env.FAA_SCREENSHOT, img.toPNG());
+        // optional: FAA_SHOT_SELECTOR ("a|b" = union) crops to elements, FAA_SHOT_WIDTH scales, *.jpg is saved as JPEG (guide screenshots)
+        let rect;
+        if (process.env.FAA_SHOT_SELECTOR) {
+          rect = await win.webContents.executeJavaScript(`(() => { const rs = ${JSON.stringify(process.env.FAA_SHOT_SELECTOR)}.split('|')
+              .map(q => document.querySelector(q)).filter(Boolean).map(e => e.getBoundingClientRect());
+            if (!rs.length) return null; const p = ${Number(process.env.FAA_SHOT_PAD || 0)};
+            const x1 = Math.min(...rs.map(r => r.left)) - p, y1 = Math.min(...rs.map(r => r.top)) - p;
+            const x2 = Math.max(...rs.map(r => r.right)) + p, y2 = Math.max(...rs.map(r => r.bottom)) + p;
+            return { x: Math.max(0, Math.round(x1)), y: Math.max(0, Math.round(y1)), width: Math.round(x2 - Math.max(0, x1)), height: Math.round(y2 - Math.max(0, y1)) }; })()`);
+        }
+        let img = await win.webContents.capturePage(rect || undefined);
+        if (process.env.FAA_SHOT_WIDTH) img = img.resize({ width: Number(process.env.FAA_SHOT_WIDTH), quality: 'best' });
+        fs.writeFileSync(process.env.FAA_SCREENSHOT, /\.jpe?g$/i.test(process.env.FAA_SCREENSHOT) ? img.toJPEG(82) : img.toPNG());
         app.exit(0);
       }, Number(process.env.FAA_DELAY || 1500));
     }, 800));
@@ -361,11 +373,17 @@ handle('export:excel', async (model, defaultDir) => {
   if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
   return file;
 });
-/** Renders the report HTML to a PDF buffer (Teledyne FLIR layout incl. header / footer on every page). */
+const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Renders the report HTML to a PDF buffer incl. header / footer of the selected letterhead on every page. */
 async function renderPDF(html) {
   const tmp = path.join(app.getPath('temp'), `faa-report-${Date.now()}.html`);
-  const logo = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'assets', 'flir-logo.png')).toString('base64');
-  fs.writeFileSync(tmp, html.replace('__FLIR_LOGO__', `data:image/png;base64,${logo}`));
+  let lh = { logo: 'flir-logo.png', header: 'FLIR Intelligent Transportation Systems', footer: 'Teledyne Confidential; Commercially Sensitive Business Data', accent: '#40E09C' };
+  const m = html.match(/<!--FAA-LETTERHEAD (\{.*?\})-->/);
+  if (m) { try { lh = Object.assign(lh, JSON.parse(m[1])); } catch (_) { /* keep default */ } }
+  const accent = /^#[0-9a-fA-F]{6}$/.test(lh.accent) ? lh.accent : '#40E09C';
+  const logo = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'assets', path.basename(lh.logo))).toString('base64');
+  fs.writeFileSync(tmp, html.replace('__LOGO__', `data:image/png;base64,${logo}`));
   const pw = new BrowserWindow({ show: false, webPreferences: { sandbox: true } });
   try {
     await pw.loadFile(tmp);
@@ -374,9 +392,9 @@ async function renderPDF(html) {
     return await pw.webContents.printToPDF({
       printBackground: true, pageSize: 'A4', displayHeaderFooter: true,
       margins: { top: 0.75, bottom: 0.75, left: 1, right: 1 },
-      headerTemplate: `<div style="${base} font-size: 10.5px; font-weight: 700; text-align: right; padding: 26px 96px 0;">FLIR Intelligent Transportation Systems</div>`,
-      footerTemplate: `<div style="${base} font-size: 10px; padding: 0 96px 26px;"><div style="border-top: 1px solid #40E09C; padding-top: 5px; display: flex; justify-content: space-between;">
-        <span>Teledyne Confidential; Commercially Sensitive Business Data</span><span>${tr('Page')} <span class="pageNumber"></span></span></div></div>`,
+      headerTemplate: `<div style="${base} font-size: 10.5px; font-weight: 700; text-align: right; padding: 26px 96px 0;">${escHtml(lh.header)}</div>`,
+      footerTemplate: `<div style="${base} font-size: 10px; padding: 0 96px 26px;"><div style="border-top: 1px solid ${accent}; padding-top: 5px; display: flex; justify-content: space-between;">
+        <span>${escHtml(lh.footer)}</span><span>${tr('Page')} <span class="pageNumber"></span></span></div></div>`,
     });
   } finally {
     pw.destroy();
@@ -393,11 +411,54 @@ handle('export:pdf', async (html, defaultDir) => {
   return file;
 });
 
+// ---------------------------------------------------------------- Project Report (extended PDF report)
+const projects = () => report2.projectStore(app.getPath('userData'));
+handle('report2:load', (dir, project) => ({ folder: report2.loadFolder(dir), project: projects().get(project) }));
+handle('report2:save', (dir, data) => report2.saveFolder(dir, data));
+handle('report2:project', name => projects().get(name));
+handle('report2:commit', (name, revision, snapshot) => projects().commit(name, revision, snapshot));
+handle('report2:removeHistory', (name, period) => projects().removeHistory(name, period));
+handle('export:pdf2', async (html, defaultDir) => {
+  const file = await savePath(tr('Save report as PDF'), 'pdf', defaultDir);
+  if (!file) return null;
+  fs.writeFileSync(file, await report2.renderWithToc(html, renderPDF));
+  log(`[EXPORT2] ${file}`);
+  if (!process.env.FAA_EXPORT_DIR) shell.openPath(file);
+  return file;
+});
+handle('preview:pdf2', async html => openPreview(await report2.renderWithToc(html, renderPDF)));
+
+/** Still image of the video player area (the player renders local files, so the canvas API cannot read them). */
+handle('snapshot:save', async (video, rect) => {
+  const root = flags.rootOf(video);
+  if (!root) return null;
+  const img = await win.webContents.capturePage({
+    x: Math.round(rect.x), y: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height),
+  });
+  const dir = path.join(root, '.report_images');
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `${path.basename(video)}.jpg`;
+  fs.writeFileSync(path.join(dir, name), img.toJPEG(85));
+  log(`[SNAPSHOT] ${name}`);
+  return name;
+});
+handle('snapshot:path', (root, name) => path.join(root, '.report_images', name));
+
 /** PDF preview in an app window (Chromium PDF viewer: zoom, pages, print, download). */
 let previewWin = null;
-handle('preview:pdf', async html => {
+handle('preview:pdf', async html => openPreview(await renderPDF(html)));
+handle('preview:html', (html, title) => {
+  const file = path.join(app.getPath('temp'), 'False-Alarm-Report-Preview.html');
+  fs.writeFileSync(file, html);
+  return showPreview(file, title);
+});
+function openPreview(pdf) {
   const file = path.join(app.getPath('temp'), 'False-Alarm-Report-Preview.pdf');
-  fs.writeFileSync(file, await renderPDF(html));
+  fs.writeFileSync(file, pdf);
+  return showPreview(file, tr('PDF Preview'));
+}
+/** Preview window: PDF (Chromium PDF viewer) or HTML (Excel preview). */
+async function showPreview(file, title) {
   if (!previewWin || previewWin.isDestroyed()) {
     previewWin = new BrowserWindow({
       width: 900, height: 1000, parent: win, title: tr('PDF Preview'),
@@ -405,13 +466,13 @@ handle('preview:pdf', async html => {
       webPreferences: { plugins: true, sandbox: true, contextIsolation: true },
     });
     previewWin.on('page-title-updated', e => e.preventDefault());
-    previewWin.on('closed', () => { previewWin = null; fs.rmSync(file, { force: true }); });
+    previewWin.on('closed', () => { previewWin = null; });
   }
   await previewWin.loadFile(file);
-  previewWin.setTitle(tr('PDF Preview'));
+  previewWin.setTitle(title);
   previewWin.show();
   previewWin.focus();
-  log('[PREVIEW] pdf');
+  log(`[PREVIEW] ${path.extname(file)}`);
   return true;
-});
+}
 

@@ -220,7 +220,7 @@ function renderReportSheet() {
   sheet.style.position = 'relative';
   const hint = r.cameraHint ? T(r.cameraHint.key, ...r.cameraHint.args) : null;
   sheet.innerHTML = `${sheetHead('table', T('Report'))}
-    <div class="sheet-body" style="height:calc(100vh - 190px)">
+    <div class="sheet-body" style="height:calc(100vh - 330px)">
       <div class="card" style="display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent)">${icon('folderFill')}</span>
           <span class="ellipsis" style="flex:1">${esc(r.folder || T('No folder selected'))}</span>
@@ -252,21 +252,40 @@ function renderReportSheet() {
       <div>${segmented('rpGroup', [['eventType', T('By Event Type')], ['camera', T('By Camera')], ['comments', `${T('Comments')} (${r.comments.length})`]], r.grouping).replace('class="segmented"', 'class="segmented" style="width:480px"')}</div>
       <div class="card" id="rpContent" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
-    <div class="sheet-foot">
-      <div class="export-opts">
-        <label class="check" title="${esc(T('Adds the false alarms per camera to the PDF and as a separate Excel sheet'))}">
-          <input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>
-          ${esc(T('Include false alarms per camera in export'))}</label>
-        <div class="check-row" title="${esc(T('Comments are always included in the Excel export (sheet “Comments”)'))}">
-          <span>${esc(T('Comments in PDF:'))}</span>
-          <label class="check"><input type="checkbox" id="rpPdfCause" ${S.pdfCause ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Cause</label>
-          <label class="check"><input type="checkbox" id="rpPdfAction" ${S.pdfAction ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Action</label>
-          ${r.comments.length ? '' : `<span class="caption">(${esc(T('no comments'))})</span>`}</div>
+    <div class="export-foot">
+      <div class="export-card">
+        <div class="ec-head">${icon('pdf')}<b>${esc(T('Short report (PDF)'))}</b></div>
+        <div class="caption">${esc(T('Results, evaluation and charts on 1–2 pages'))}</div>
+        <div class="ec-opts">
+          <label class="check"><input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>${esc(T('False alarms per camera'))}</label>
+          <div class="check-row"><span>${esc(T('Comments:'))}</span>
+            <label class="check"><input type="checkbox" id="rpPdfCause" ${S.pdfCause ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Cause</label>
+            <label class="check"><input type="checkbox" id="rpPdfAction" ${S.pdfAction ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Action</label></div>
+        </div>
+        <div class="ec-btns">
+          <button class="btn" id="rpPreview" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Shows the PDF document without saving it'))}">${icon('eye')}${esc(T('Preview'))}</button>
+          <button class="btn primary" id="rpPdf" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Save PDF…'))}</button></div>
       </div>
-      <span class="caption ellipsis" id="rpMsg" style="flex:1;min-width:0">${r.message ? esc(T(r.message)) : ''}</span>
-      <button class="btn lg" id="rpPreview" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Shows the PDF document without saving it'))}">${icon('eye')}${esc(T('PDF Preview'))}</button>
-      <button class="btn lg" id="rpPdf" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Export PDF…'))}</button>
-      <button class="btn primary lg" id="rpXlsx" ${r.rows.length ? '' : 'disabled'}>${icon('export')}${esc(T('Export to Excel…'))}</button></div>
+      <div class="export-card">
+        <div class="ec-head">${icon('checklist')}<b>${esc(T('Project Report (PDF)'))}</b></div>
+        <div class="caption">${esc(T('Detailed English report: project data, revisions, findings with still images, technical alarms, history of all periods …'))}</div>
+        <div class="ec-btns">
+          <button class="btn" id="rpPreview2" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Preview with the contents last entered in the Project Report dialog'))}">${icon('eye')}${esc(T('Preview'))}</button>
+          <button class="btn primary" id="rpPdf2" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Create Project Report…'))}</button></div>
+      </div>
+      <div class="export-card">
+        <div class="ec-head">${icon('table')}<b>${esc(T('Excel table'))}</b></div>
+        <div class="caption">${esc(T('Values as formulas – cameras and days can be changed in Excel'))}</div>
+        <div class="ec-opts">
+          <label class="check"><input type="checkbox" id="rpXlsCam" ${S.excelCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>${esc(T('Sheet “Cameras”'))}</label>
+          <span class="caption">${esc(T('Sheet “Comments” is always included'))}</span>
+        </div>
+        <div class="ec-btns">
+          <button class="btn" id="rpPreviewX" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Shows the sheets of the Excel file without saving it'))}">${icon('eye')}${esc(T('Preview'))}</button>
+          <button class="btn primary" id="rpXlsx" ${r.rows.length ? '' : 'disabled'}>${icon('export')}${esc(T('Save Excel…'))}</button></div>
+      </div>
+    </div>
+    <div class="caption export-msg" id="rpMsg">${r.message ? esc(T(r.message)) : ''}</div>
     <div class="popover" id="rpPopover" hidden></div>`;
   bindClose();
   renderReportContent();
@@ -300,11 +319,15 @@ function renderReportSheet() {
     renderReportContent();
   };
   $('rpIncCam').onchange = e => { S.includeCameras = e.target.checked; api.setSetting('includeCameraReport', S.includeCameras); };
+  $('rpXlsCam').onchange = e => { S.excelCameras = e.target.checked; api.setSetting('excelCameraSheet', S.excelCameras); };
   $('rpPdfCause').onchange = e => { S.pdfCause = e.target.checked; api.setSetting('pdfCause', S.pdfCause); };
   $('rpPdfAction').onchange = e => { S.pdfAction = e.target.checked; api.setSetting('pdfAction', S.pdfAction); };
   $('rpXlsx').onclick = () => exportExcel();
   $('rpPdf').onclick = () => exportPDF();
   $('rpPreview').onclick = () => previewPDF();
+  $('rpPdf2').onclick = () => openReport2();
+  $('rpPreview2').onclick = () => previewReport2Direct();
+  $('rpPreviewX').onclick = () => api.previewHTML(excelPreviewHTML(), T('Excel preview'));
 }
 
 function renderReportContent() {
@@ -385,7 +408,7 @@ function excelModel() {
   return {
     folder: r.folder, periodText: periodText(), cameras: r.cameras, days: r.days, cameraModel: modelTitle(), cameraName: r.cameraName,
     sensor: T(EVAL.SENSOR_TITLES[r.sensor]), site: T(EVAL.SITE_TITLES[r.site]), overallText: overallText(),
-    hasCameraData: r.hasCameraData && S.includeCameras,
+    hasCameraData: r.hasCameraData && S.excelCameras,
     comments: r.comments.map(x => ({ ...x, rating: x.rating === 'true' ? T('True alarm') : x.rating === 'false' ? T('False alarm') : T('Unrated') })),
     rows: r.rows.map(x => rowModel(x, rate, true)), cameraRows: r.cameraRows.map(x => rowModel(x, cameraRate, false)),
     totalRate: rate(sum(r.rows).f),
@@ -405,21 +428,102 @@ function excelModel() {
   };
 }
 
+/** HTML view of the Excel workbook (one tab per sheet) for the preview window. */
+function excelPreviewHTML() {
+  const m = excelModel();
+  const L = m.labels;
+  const num = (v, d = 3) => (v == null || v === '' ? '' : typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(d)) : esc(v));
+  const pctv = (t, f) => (t + f ? `${((100 * f) / (t + f)).toFixed(2)} %` : '');
+  const table = (head, rows) => `<table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  const dataRows = (rows, withTarget, totalRate) => {
+    const tot = rows.reduce((a, x) => ({ t: a.t + x.t, f: a.f + x.f, u: a.u + x.u }), { t: 0, f: 0, u: 0 });
+    const line = (x, total) => `<tr class="${total ? 'tot' : ''}"><td class="l">${esc(total ? L.total : x.type)}</td><td>${x.t}</td><td>${x.f}</td><td>${x.u}</td>
+      <td>${x.t + x.f + x.u}</td><td>${pctv(x.t, x.f)}</td><td>${num(total ? totalRate : x.rate)}</td>
+      ${withTarget ? `<td>${total ? '' : x.target == null ? esc(L.noTarget) : num(x.target)}</td><td class="l">${total ? esc(m.overallText) : x.evaluation === 'ok' ? esc(L.ok) : x.evaluation === 'exceeded' ? esc(L.exceeded) : ''}</td>` : ''}</tr>`;
+    return rows.map(x => line(x, false)).concat(line(tot, true));
+  };
+  const meta = [[L.folder, m.folder], [L.period, m.periodText || '–'], [L.cameras, m.cameras], [L.days, m.days], [L.formula, L.formulaText],
+    [L.cameraType, m.cameraModel], [L.cameraName, m.cameraName || '–'], [L.sensor, m.sensor], [L.installation, m.site], [L.overall, m.overallText]]
+    .concat(m.badWeatherText ? [[L.badWeather, m.badWeatherText]] : []);
+  const sheets = [{ name: 'Report', html: `<h3>${esc(L.title)}</h3><table class="meta">${meta.map(([k, v]) => `<tr><td class="k">${esc(k)}</td><td class="l">${esc(v)}</td></tr>`).join('')}</table>
+    ${table([L.eventType, L.trueAlarm, L.falseAlarm, L.unrated, L.total, L.share, L.rate, L.target, L.evaluation], dataRows(m.rows, true, m.totalRate))}` }];
+  if (m.hasCameraData) {
+    sheets.push({ name: L.camerasSheet, html: `<h3>${esc(L.cameraTitle)}</h3><p>${esc(L.daysFromReport)}: ${m.days} · ${esc(L.cameraFormulaText)}</p>
+      ${table([L.camera, L.trueAlarm, L.falseAlarm, L.unrated, L.total, L.share, L.perDay], dataRows(m.cameraRows, false, m.totalRate))}` });
+  }
+  if (m.comments.length) {
+    sheets.push({ name: L.commentsSheet, html: table([L.video, L.eventType, L.rating, L.camera, 'Cause', 'Action', L.badWeather],
+      m.comments.map(x => `<tr>${[x.video, x.type, x.rating, x.camera || '', x.cause || '', x.action || '', x.badWeather ? '✓' : ''].map(v => `<td class="l">${esc(v)}</td>`).join('')}</tr>`)) });
+  }
+  const css = `body{margin:0;font:13px -apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1f;background:#fff}
+    .tabs{position:sticky;top:0;display:flex;gap:2px;background:#e9ebef;padding:6px 10px 0;border-bottom:1px solid #c9ccd2}
+    .tabs button{border:1px solid #c9ccd2;border-bottom:0;background:#f5f6f8;padding:6px 16px;border-radius:6px 6px 0 0;font:inherit;cursor:pointer}
+    .tabs button.on{background:#fff;font-weight:600;color:#1d6f42}
+    .sheet{display:none;padding:14px 18px}.sheet.on{display:block}
+    h3{margin:0 0 10px}p{color:#555}
+    table{border-collapse:collapse;margin:10px 0}td,th{border:1px solid #d9dce1;padding:4px 8px;text-align:right;white-space:nowrap}
+    th{background:#eef0f3;font-weight:600;text-align:left}td.l{text-align:left;white-space:normal;max-width:360px}td.k{font-weight:600;text-align:left;background:#f7f8fa}
+    tr.tot td{font-weight:700;background:#f7f8fa}table.meta td{border-color:#eee}`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(T('Excel preview'))}</title><style>${css}</style></head><body>
+    <div class="tabs">${sheets.map((s, i) => `<button class="${i ? '' : 'on'}" onclick="document.querySelectorAll('.tabs button,.sheet').forEach(e=>e.classList.remove('on'));this.classList.add('on');document.getElementById('s${i}').classList.add('on')">${esc(s.name)}</button>`).join('')}</div>
+    ${sheets.map((s, i) => `<div class="sheet ${i ? '' : 'on'}" id="s${i}">${s.html}</div>`).join('')}</body></html>`;
+}
+
 async function exportExcel() {
   try { await api.exportExcel(excelModel(), dirOf(S.report.folder)); } catch (e) {
     $('rpMsg').textContent = T('Excel export failed: %@', cleanError(e));
   }
 }
 
-/** Corporate layout of the Teledyne FLIR report template (logo, address, green rule, info boxes). */
-const CI = { green: '#40E09C', grey: '#545860', text: '#6B6B6B', box: '#F3F5F4' };
+/** Selectable letterheads (Settings → Letterhead): logo, address lines, header / footer line and accent colour. */
+const LETTERHEADS = [
+  {
+    id: 'flir', name: 'Teledyne FLIR', logo: 'flir-logo.png', logoWidth: '41.5mm', accent: '#40E09C',
+    lines: ['Teledyne FLIR Germany GmbH', 'Hanauer Landstraße 200, 60314 Frankfurt a. Main, Deutschland', 'www.flir.com'],
+    header: 'FLIR Intelligent Transportation Systems', footer: 'Teledyne Confidential; Commercially Sensitive Business Data',
+  },
+  { id: 'goldfunk', name: 'Goldfunk', logo: 'goldfunk-logo.png', logoWidth: '52mm', accent: '#C9A43C', lines: ['Goldfunk'], header: '', footer: '' },
+];
+const letterhead = () => LETTERHEADS.find(l => l.id === SET.letterhead) || LETTERHEADS[0];
+/** Corporate layout (logo, address, accent rule, info boxes); "green" is the accent colour of the selected letterhead. */
+const CI = { get green() { return letterhead().accent; }, grey: '#545860', text: '#6B6B6B', box: '#F3F5F4' };
 /** Author shown in the letterhead: setting, otherwise the name of the user account. */
 const reportAuthor = () => (SET.reportAuthor != null ? SET.reportAuthor : INFO.userFullName || '');
-const COMPANY = ['Teledyne FLIR Germany GmbH', 'Hanauer Landstraße 200, 60314 Frankfurt a. Main, Deutschland', 'www.flir.com'];
 
 function pdfHTML() {
   const r = S.report;
-  const css = `
+  const css = pdfCSS();
+  const box = (k, v, wide) => `<div class="ci-box ${wide ? 'wide' : ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v).replace(/\n/g, '<br>')}</div></div>`;
+  const boxes = [
+    box(T('Period'), (periodText() || '–').replace(' – ', ' –\n')),
+    box(T('Camera type'), `${modelTitle()} · ${T(EVAL.SENSOR_TITLES[r.sensor])} · ${T(EVAL.SITE_TITLES[r.site])}`),
+    box(T('Number of cameras'), r.cameras),
+    box(T('Days'), r.days),
+  ].concat(badWeatherCount() ? [box(T('Bad weather'), badWeatherText(), true)] : []);
+  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><title>${esc([T('False Alarm Report'), r.cameraName].filter(Boolean).join(' – '))}</title><style>${css}</style></head><body>
+    ${letterheadHTML()}
+    <div class="ci-title">${esc(T('False Alarm Report'))}</div>
+    ${r.cameraName ? `<div class="ci-project">${esc(r.cameraName)}</div>` : ''}
+    <div class="ci-date">${esc(T('Created'))} · ${esc(fmtDate(Date.now()))}</div>
+    <div class="ci-boxes">${boxes.join('')}</div>
+    <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(640)}
+    ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(640, T('Videos per camera'))}` : ''}
+    ${r.comments.length && (S.pdfCause || S.pdfAction) ? `<h2>${esc(T('Comments'))}</h2>${commentsTableHTML(S.pdfCause, S.pdfAction)}` : ''}
+  </body></html>`;
+}
+
+/** Logo, author + company address and green rule (Teledyne FLIR template). */
+function letterheadHTML() {
+  const lh = letterhead();
+  const meta = { logo: lh.logo, header: lh.header, footer: lh.footer, accent: lh.accent };
+  return `<!--FAA-LETTERHEAD ${JSON.stringify(meta).replace(/--/g, '')}-->
+    <div class="ci-head"><img src="__LOGO__" alt="${esc(lh.name)}" style="width:${lh.logoWidth}"><div class="ci-addr">${reportAuthor() ? `<b>${esc(reportAuthor())}</b><br>` : ''}${lh.lines.map(esc).join('<br>')}</div></div>
+    <div class="ci-rule"></div>`;
+}
+
+/** Print styles shared by PDF export 1 and 2. */
+function pdfCSS() {
+  return `
     @page { size: A4; }
     body { font-family: Aptos, -apple-system, "Segoe UI", Arial, sans-serif; font-size: 10.5px; color: #1d1d1f; margin: 0; }
     .ci-head { display: flex; justify-content: space-between; align-items: flex-start; }
@@ -454,24 +558,6 @@ function pdfHTML() {
     table.comments td, table.comments th { text-align: left; padding-left: 0; padding-right: 10px; vertical-align: top; }
     table.comments td.wrap { white-space: normal; }
     table.comments tr { break-inside: avoid; }`;
-  const box = (k, v, wide) => `<div class="ci-box ${wide ? 'wide' : ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v).replace(/\n/g, '<br>')}</div></div>`;
-  const boxes = [
-    box(T('Period'), (periodText() || '–').replace(' – ', ' –\n')),
-    box(T('Camera type'), `${modelTitle()} · ${T(EVAL.SENSOR_TITLES[r.sensor])} · ${T(EVAL.SITE_TITLES[r.site])}`),
-    box(T('Number of cameras'), r.cameras),
-    box(T('Days'), r.days),
-  ].concat(badWeatherCount() ? [box(T('Bad weather'), badWeatherText(), true)] : []);
-  return `<!DOCTYPE html><html lang="${S.lang}"><head><meta charset="utf-8"><title>${esc([T('False Alarm Report'), r.cameraName].filter(Boolean).join(' – '))}</title><style>${css}</style></head><body>
-    <div class="ci-head"><img src="__FLIR_LOGO__" alt="FLIR"><div class="ci-addr">${reportAuthor() ? `<b>${esc(reportAuthor())}</b><br>` : ''}${COMPANY.map(esc).join('<br>')}</div></div>
-    <div class="ci-rule"></div>
-    <div class="ci-title">${esc(T('False Alarm Report'))}</div>
-    ${r.cameraName ? `<div class="ci-project">${esc(r.cameraName)}</div>` : ''}
-    <div class="ci-date">${esc(T('Created'))} · ${esc(fmtDate(Date.now()))}</div>
-    <div class="ci-boxes">${boxes.join('')}</div>
-    <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(640)}
-    ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(640, T('Videos per camera'))}` : ''}
-    ${r.comments.length && (S.pdfCause || S.pdfAction) ? `<h2>${esc(T('Comments'))}</h2>${commentsTableHTML(S.pdfCause, S.pdfAction)}` : ''}
-  </body></html>`;
 }
 
 async function previewPDF() {

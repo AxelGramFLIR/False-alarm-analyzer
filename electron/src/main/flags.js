@@ -25,7 +25,9 @@ function read(root) {
 const cleanComment = c => {
   const cause = String((c && c.cause) || '').trim();
   const action = String((c && c.action) || '').trim();
-  return cause || action ? { cause, action } : null;
+  const image = (c && c.image) || '';
+  if (!cause && !action && !image) return null;
+  return image ? { cause, action, image } : { cause, action };
 };
 
 function write(root, flags) {
@@ -88,7 +90,7 @@ function getComment(video) {
   const all = commentsOf(root);
   const c = all[path.basename(video)] || {};
   const uniq = key => [...new Set(Object.values(all).map(x => x[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  return { available: true, cause: c.cause || '', action: c.action || '', suggestions: { cause: uniq('cause'), action: uniq('action') } };
+  return { available: true, root, cause: c.cause || '', action: c.action || '', image: c.image || '', suggestions: { cause: uniq('cause'), action: uniq('action') } };
 }
 
 function setComment(video, comment) {

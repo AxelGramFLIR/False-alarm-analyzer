@@ -10,6 +10,29 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Changed
+- **New user guide**: table of contents on the left, one chapter at a time (quick start, ZIP, explorer, rating, player,
+  report, targets, PDF & Excel, Project Report, settings, shortcuts, tips), short bullet points with buttons and keys
+  shown like in the app, collapsible “More details”, a screenshot in every chapter (EN / DE / FR) and ← / → navigation.
+  Screenshots are generated from demo data with `electron/scripts/guide-screenshots.sh`.
+- Report export area reorganised into three cards – **Short report (PDF)** (preview / save, options per camera and comments),
+  **Project Report (PDF)** and **Excel table** (own option for the sheet “Cameras”). The Project Report has its own
+  block “False Alarms per Camera”.
+- **Preview for every document**: short report, Project Report (with the contents last entered in its dialog) and
+  Excel table (all sheets as tabs in a preview window).
+
+### Added
+- **Selectable letterhead** (Settings → Letterhead): *Teledyne FLIR* (logo, address, header / footer, green) or
+  *Goldfunk* (logo, gold accent colour, no address / header / footer text) – for the PDF report and the Project Report.
+- **Project Report** (separate button in the report): extended English report in the Teledyne FLIR design with
+  switchable content blocks taken from the “Analysis of AID Alerts and Technical Alarms” report – project info boxes,
+  document info table, automatic table of contents with page numbers, document purpose, automatic revision history,
+  reference documents (incl. target rates), analysis procedure, equipment covered, period details, detailed AID alert
+  summary table, false alerts with Cause / Action and still images, technical alarm table, technical actions, missed
+  detections, summary for the full reporting period (history of all exports per project) and appendix.
+  Fields are saved per folder (`report2.json`), revisions and history per project name.
+- Camera button in the comment bar: saves the current video frame as still image for the report (`.report_images`).
+
 ## [3.7.0] - 2026-12-03
 
 ### Added
