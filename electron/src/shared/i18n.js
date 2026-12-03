@@ -2,6 +2,15 @@
    Localization.swift and extended for the Electron build. Templates use %@ placeholders. */
 (function (root) {
   const TRANSLATIONS = {
+  "Comments": ["Kommentare", "Commentaires"],
+  "Comments in PDF:": ["Kommentare im PDF:", "Commentaires dans le PDF :"],
+  "Comments are always included in the Excel export (sheet “Comments”)": ["Kommentare sind im Excel-Export immer enthalten (Blatt „Kommentare“)", "Les commentaires figurent toujours dans l’export Excel (feuille « Commentaires »)"],
+  "no comments": ["keine Kommentare", "aucun commentaire"],
+  "No comments yet. Enter Cause / Action below the video.": ["Noch keine Kommentare. Cause / Action unter dem Video eintragen.", "Pas encore de commentaires. Saisissez Cause / Action sous la vidéo."],
+  "Video": ["Video", "Vidéo"],
+  "Rating": ["Bewertung", "Évaluation"],
+  "optional": ["optional", "facultatif"],
+  "Select a video in a sorted folder": ["Video in einem sortierten Ordner auswählen", "Choisissez une vidéo dans un dossier trié"],
   "PDF Preview": ["PDF-Vorschau", "Aperçu PDF"],
   "Shows the PDF document without saving it": ["Zeigt das PDF-Dokument an, ohne es zu speichern", "Affiche le document PDF sans l’enregistrer"],
   "Appearance": ["Erscheinungsbild", "Apparence"],

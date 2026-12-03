@@ -269,6 +269,17 @@ table.report tr.total td { font-weight: 700; border-top: 1px solid var(--border)
 .btn.validate.true:hover { background: rgba(31, 157, 58, 0.08); }
 .btn.validate.false { color: var(--red); border-color: rgba(217, 48, 37, 0.45); }
 .btn.validate.false:hover { background: rgba(217, 48, 37, 0.08); }
+.comment-bar { display: flex; align-items: center; gap: 12px; color: var(--muted); }
+.comment-bar .cm-field { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.comment-bar .cm-label { font-weight: 600; color: var(--text); }
+.comment-bar input.field { flex: 1; min-width: 0; padding: 5px 8px; }
+.comment-bar input.field:disabled { opacity: 0.5; }
+.row .comment-ico { color: var(--muted); display: inline-flex; margin-right: 4px; }
+.row .comment-ico svg { width: 14px; height: 14px; }
+.export-opts { display: flex; flex-direction: column; gap: 4px; }
+.check-row { display: flex; align-items: center; gap: 12px; }
+table.report.comments th, table.report.comments td { text-align: left; }
+table.report.comments td.wrap { white-space: normal; min-width: 160px; }
 .settings-form { display: grid; grid-template-columns: max-content 1fr; gap: 12px 16px; align-items: baseline; }
 .btn.validate.weather { color: #3b6ea8; }
 .btn.validate.weather.on { background: #e3eefb; border-color: #8fb4e0; color: #1f5596; }

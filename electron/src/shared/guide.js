@@ -47,6 +47,7 @@
         "Nothing selected yet? “Next unrated video” (or S) starts with the first unrated video. The keys can be changed in the settings (gear).",
         "Made a mistake? {MOD}Z undoes the last move or rating.",
         "Bad weather (rain, snow, fog …)? Press W or “Bad weather” below the video – the video gets a cloud icon. Press again to remove the mark. The mark stays when the video is rated or moved.",
+        "Comment: below the video you can enter “Cause” and “Action” for each video (saved automatically, suggestions from earlier entries). Commented videos show a speech bubble icon; the comment stays with the video when it is rated or moved.",
         "The folder names “true alarm” / “false alarm” are always English, in every app language."
       ]
     },
@@ -72,7 +73,8 @@
         "“Export to Excel…” creates an .xlsx with the sheets “Report” and “Cameras”. The values are formulas, so changing cameras (B4) or days (B5) recalculates everything.",
         "“Include videos with bad weather in the calculation”: without the check mark, all videos marked as bad weather are left out of every number, rate and evaluation (also in Excel and PDF).",
         "“Export PDF…” creates a PDF with tables and charts. The check box “Include false alarms per camera in export” decides whether the camera table is added to the PDF and as a separate Excel sheet.",
-        "“PDF Preview” shows the PDF exactly as it will be exported – without saving it. From the preview you can also print or download it."
+        "“PDF Preview” shows the PDF exactly as it will be exported – without saving it. From the preview you can also print or download it.",
+        "Tab “Comments” lists all videos with cause / action. They are always included in the Excel export (sheet “Comments”); the check boxes “Comments in PDF: Cause / Action” control the columns in the PDF (both off = no comment list)."
       ]
     },
     {
@@ -147,6 +149,7 @@
         "Noch nichts ausgewählt? „Nächstes unbewertetes Video“ (oder S) beginnt mit dem ersten unbewerteten Video. Die Tasten lassen sich in den Einstellungen (Zahnrad) ändern.",
         "Vertan? {MOD}Z macht das letzte Verschieben bzw. die letzte Bewertung rückgängig.",
         "Schlechte Wetterverhältnisse (Regen, Schnee, Nebel …)? Taste W oder „Schlechtes Wetter“ unter dem Video – das Video bekommt ein Wolken-Symbol. Erneut drücken entfernt die Markierung. Sie bleibt erhalten, wenn das Video bewertet oder verschoben wird.",
+        "Kommentar: Unter dem Video tragen Sie pro Video „Cause“ und „Action“ ein (wird automatisch gespeichert, Vorschläge aus früheren Einträgen). Kommentierte Videos zeigen ein Sprechblasen-Symbol; der Kommentar bleibt beim Bewerten oder Verschieben erhalten.",
         "Die Ordnernamen „true alarm“ / „false alarm“ sind in jeder App-Sprache englisch."
       ]
     },
@@ -172,7 +175,8 @@
         "„Als Excel exportieren…“ erstellt eine .xlsx mit den Blättern „Report“ und „Cameras“. Die Werte sind Formeln – ändern Sie Kameras (B4) oder Tage (B5), wird alles neu berechnet.",
         "„Videos mit schlechtem Wetter in der Berechnung berücksichtigen“: Ohne Häkchen werden alle als schlechtes Wetter markierten Videos bei allen Zahlen, Raten und Bewertungen weggelassen (auch in Excel und PDF).",
         "„PDF exportieren…“ erstellt ein PDF mit Tabellen und Diagrammen. Mit dem Häkchen „Fehlalarme pro Kamera in den Export aufnehmen“ legen Sie fest, ob die Kamera-Tabelle im PDF und als eigenes Excel-Blatt enthalten ist.",
-        "„PDF-Vorschau“ zeigt das PDF genau so, wie es exportiert wird – ohne es zu speichern. Aus der Vorschau heraus kann es auch gedruckt oder heruntergeladen werden."
+        "„PDF-Vorschau“ zeigt das PDF genau so, wie es exportiert wird – ohne es zu speichern. Aus der Vorschau heraus kann es auch gedruckt oder heruntergeladen werden.",
+        "Der Reiter „Kommentare“ listet alle Videos mit Cause / Action. Im Excel-Export sind sie immer enthalten (Blatt „Kommentare“); die Häkchen „Kommentare im PDF: Cause / Action“ steuern die Spalten im PDF (beide aus = keine Kommentarliste)."
       ]
     },
     {
@@ -247,6 +251,7 @@
         "Rien de sélectionné ? « Vidéo non évaluée suivante » (ou S) commence par la première vidéo non évaluée. Les touches se modifient dans les réglages (roue dentée).",
         "Une erreur ? {MOD}Z annule le dernier déplacement ou la dernière évaluation.",
         "Mauvais temps (pluie, neige, brouillard …) ? Touche W ou « Mauvais temps » sous la vidéo – la vidéo reçoit une icône nuage. Appuyer à nouveau supprime la marque. Elle est conservée lorsque la vidéo est évaluée ou déplacée.",
+        "Commentaire : sous la vidéo, saisissez « Cause » et « Action » pour chaque vidéo (enregistré automatiquement, suggestions issues des saisies précédentes). Les vidéos commentées affichent une bulle ; le commentaire suit la vidéo lorsqu’elle est évaluée ou déplacée.",
         "Les noms de dossiers « true alarm » / « false alarm » restent en anglais, quelle que soit la langue de l’app."
       ]
     },
@@ -272,7 +277,8 @@
         "« Exporter vers Excel… » crée un fichier .xlsx avec les feuilles « Report » et « Cameras ». Les valeurs sont des formules : modifier les caméras (B4) ou les jours (B5) recalcule tout.",
         "« Inclure les vidéos par mauvais temps dans le calcul » : sans la coche, toutes les vidéos marquées mauvais temps sont exclues de tous les chiffres, taux et évaluations (aussi dans Excel et PDF).",
         "« Exporter en PDF… » crée un PDF avec tableaux et graphiques. La case « Inclure les fausses alarmes par caméra dans l’export » détermine si le tableau des caméras figure dans le PDF et comme feuille Excel séparée.",
-        "« Aperçu PDF » affiche le PDF exactement tel qu’il sera exporté – sans l’enregistrer. Depuis l’aperçu, il peut aussi être imprimé ou téléchargé."
+        "« Aperçu PDF » affiche le PDF exactement tel qu’il sera exporté – sans l’enregistrer. Depuis l’aperçu, il peut aussi être imprimé ou téléchargé.",
+        "L’onglet « Commentaires » liste toutes les vidéos avec cause / action. Elles figurent toujours dans l’export Excel (feuille « Commentaires ») ; les cases « Commentaires dans le PDF : Cause / Action » règlent les colonnes du PDF (les deux décochées = pas de liste)."
       ]
     },
     {

@@ -28,6 +28,16 @@ function loadReport(selected) {
   const hasCameraData = Object.keys(videoInfo).length > 0;
   const bad = flags.badWeatherSet(infoDir);
   const badIn = list => list.filter(v => bad.has(v.name)).length;
+  const commentMap = flags.commentsOf(infoDir);
+  const comments = [];
+  const addComments = (list, type, rating) => {
+    for (const v of list) {
+      const c = commentMap[v.name];
+      if (!c) continue;
+      const camera = (videoInfo[originalName(v.name)] || {}).source || '';
+      comments.push({ video: v.name, type, rating, camera, cause: c.cause, action: c.action, badWeather: bad.has(v.name) });
+    }
+  };
 
   const perCamera = new Map();
   const allVideos = [];
@@ -47,6 +57,7 @@ function loadReport(selected) {
     const u = ops.videosIn(d);
     allVideos.push(...t, ...f, ...u);
     addCamera(t, 't'); addCamera(f, 'f'); addCamera(u, 'u');
+    addComments(t, path.basename(d), 'true'); addComments(f, path.basename(d), 'false'); addComments(u, path.basename(d), 'unrated');
     return { type: path.basename(d), t: t.length, f: f.length, u: u.length, wt: badIn(t), wf: badIn(f), wu: badIn(u) };
   });
 
@@ -72,7 +83,7 @@ function loadReport(selected) {
   const days = first != null && last != null ? Math.max(1, Math.ceil((last - first) / 86400000)) : 0;
 
   return {
-    folder: dir, rows, cameraRows, hasCameraData, cameras, cameraHint, first, last, days,
+    folder: dir, rows, cameraRows, comments, hasCameraData, cameras, cameraHint, first, last, days,
     settings: readJSON(path.join(dir, REPORT_SETTINGS)),
   };
 }

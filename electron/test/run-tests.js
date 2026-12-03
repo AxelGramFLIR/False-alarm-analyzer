@@ -159,6 +159,17 @@ function makeZip(file) {
   ok(flags.isBadWeather(fa1), 'bad weather follows undo');
   const wfo = report.loadReport(out).rows.find(x => x.type === 'Fallen_Object');
   ok(wfo.f === 1 && wfo.wf === 1 && wfo.wt === 0, 'report counts bad weather');
+  ok(flags.setComment(fa1, { cause: ' Shadow ', action: 'Mask zone' }) && flags.getComment(fa1).cause === 'Shadow', 'set comment');
+  const r4 = ops.classify([fa1], true);
+  flags.followMoves(r4.moves);
+  const c4 = flags.getComment(ta1);
+  ok(c4.action === 'Mask zone' && c4.suggestions.cause[0] === 'Shadow', 'comment follows classify + suggestions');
+  ops.undo(r4.moves);
+  flags.followMoves(r4.moves.map(m => ({ from: m.to, to: m.from, copied: false })));
+  const rc = report.loadReport(out).comments;
+  ok(rc.length === 1 && rc[0].rating === 'false' && rc[0].type === 'Fallen_Object' && rc[0].badWeather, 'report lists comments');
+  flags.setComment(fa1, { cause: '', action: '' });
+  ok(report.loadReport(out).comments.length === 0, 'empty comment removed');
   flags.setBadWeather([fa1], false);
   ok(!fs.existsSync(path.join(out, flags.FLAGS_FILE)), 'flags file removed when empty');
   report.saveSettings(out, { cameraModel: 'xml2', cameras: 20, days: 7 });

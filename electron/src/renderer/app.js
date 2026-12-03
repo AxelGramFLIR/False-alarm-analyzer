@@ -77,6 +77,8 @@ async function init() {
   S.sorter.status = T('Ready');
   S.sorter.format = SET.reportFormat || 'cascade';
   S.includeCameras = SET.includeCameraReport !== false;
+  S.pdfCause = SET.pdfCause !== false;
+  S.pdfAction = SET.pdfAction !== false;
   S.includeBadWeather = SET.includeBadWeather !== false;
   let root = SET.explorerRoot;
   if (!root || !(await api.isDir(root))) root = INFO.downloads;

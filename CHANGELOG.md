@@ -10,6 +10,13 @@ New entries go under **Unreleased**. `scripts/release.sh` turns that section int
 
 ## [Unreleased]
 
+### Added
+- **Comment per video with “Cause” and “Action”**: two fields below the video, saved automatically, with suggestions
+  from earlier entries. Commented videos show a speech bubble icon (tooltip with the comment); the comment follows the
+  video when it is rated, moved or the action is undone (stored in `video_flags.json`).
+- Report: new tab **“Comments”**, Excel sheet **“Comments”** (video, event type, rating, camera, cause, action,
+  bad weather) and check boxes **“Comments in PDF: Cause / Action”** for an optional comment list in the PDF.
+
 ## [3.6.0] - 2026-12-03
 
 ### Added

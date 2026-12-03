@@ -84,7 +84,10 @@ const S = {
   sheet: null,
   report: null,
   includeCameras: true,
+  pdfCause: true,
+  pdfAction: true,
   includeBadWeather: true,
+  comment: { path: null, timer: null, pending: null },
 };
 
 const allTrees = () => [S.explorer, S.trueTree, S.falseTree].filter(Boolean);
@@ -291,6 +294,7 @@ async function reportErrors(errors) {
 
 async function doTransfer(paths, dir) {
   paths = paths.filter(Boolean);
+  await flushComment();
   if (!paths.length || !dir) return;
   const st = releaseIfAffected(paths);
   const r = await api.transfer(paths, dir);
@@ -301,6 +305,7 @@ async function doTransfer(paths, dir) {
 }
 
 async function classify(paths, asTrue, { restore = true } = {}) {
+  await flushComment();
   const vids = paths.filter(isVideo);
   if (!vids.length) return null;
   const st = releaseIfAffected(vids);

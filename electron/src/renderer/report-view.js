@@ -196,6 +196,17 @@ function cameraSectionHTML(width, title) {
     ${chartHTML(r.cameraRows, title, width)}`;
 }
 
+/** Comments (cause / action) of the videos; columns Cause / Action optional (PDF check boxes). */
+function commentsTableHTML(withCause, withAction) {
+  const rating = x => (x.rating === 'true' ? `<span class="c-true">${esc(T('True'))}</span>`
+    : x.rating === 'false' ? `<span class="c-false">${esc(T('False'))}</span>` : `<span class="c-muted">${esc(T('Unrated'))}</span>`);
+  const head = [T('Video'), T('Event type'), T('Rating'), T('Camera')].concat(withCause ? ['Cause'] : [], withAction ? ['Action'] : []);
+  return `<table class="report comments"><thead><tr>${head.map(h => `<th class="l">${esc(h)}</th>`).join('')}</tr></thead><tbody>
+    ${S.report.comments.map(x => `<tr><td class="l">${esc(x.video)}${x.badWeather ? ' ☁︎' : ''}</td><td class="l">${esc(x.type)}</td><td class="l">${rating(x)}</td>
+      <td class="l">${esc(x.camera || '–')}</td>${withCause ? `<td class="l wrap">${esc(x.cause || '–')}</td>` : ''}${withAction ? `<td class="l wrap">${esc(x.action || '–')}</td>` : ''}</tr>`).join('')}
+    </tbody></table>`;
+}
+
 // ---------------------------------------------------------------- sheet
 function segmented(id, options, value) {
   return `<div class="segmented" id="${id}">${options.map(([v, l]) =>
@@ -238,13 +249,20 @@ function renderReportSheet() {
             <span class="info-line" id="rpWeatherInfo">${icon('cloud')}<span></span></span></div>
           <button class="btn" id="rpTargets">${icon('target')}${esc(T('Edit Targets…'))}</button></div>
       </div>
-      <div>${segmented('rpGroup', [['eventType', T('By Event Type')], ['camera', T('By Camera')]], r.grouping).replace('class="segmented"', 'class="segmented" style="width:320px"')}</div>
+      <div>${segmented('rpGroup', [['eventType', T('By Event Type')], ['camera', T('By Camera')], ['comments', `${T('Comments')} (${r.comments.length})`]], r.grouping).replace('class="segmented"', 'class="segmented" style="width:480px"')}</div>
       <div class="card" id="rpContent" style="display:flex;flex-direction:column;gap:12px"></div>
     </div>
     <div class="sheet-foot">
-      <label class="check" title="${esc(T('Adds the false alarms per camera to the PDF and as a separate Excel sheet'))}">
-        <input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>
-        ${esc(T('Include false alarms per camera in export'))}</label>
+      <div class="export-opts">
+        <label class="check" title="${esc(T('Adds the false alarms per camera to the PDF and as a separate Excel sheet'))}">
+          <input type="checkbox" id="rpIncCam" ${S.includeCameras ? 'checked' : ''} ${r.hasCameraData ? '' : 'disabled'}>
+          ${esc(T('Include false alarms per camera in export'))}</label>
+        <div class="check-row" title="${esc(T('Comments are always included in the Excel export (sheet “Comments”)'))}">
+          <span>${esc(T('Comments in PDF:'))}</span>
+          <label class="check"><input type="checkbox" id="rpPdfCause" ${S.pdfCause ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Cause</label>
+          <label class="check"><input type="checkbox" id="rpPdfAction" ${S.pdfAction ? 'checked' : ''} ${r.comments.length ? '' : 'disabled'}>Action</label>
+          ${r.comments.length ? '' : `<span class="caption">(${esc(T('no comments'))})</span>`}</div>
+      </div>
       <span class="caption ellipsis" id="rpMsg" style="flex:1;min-width:0">${r.message ? esc(T(r.message)) : ''}</span>
       <button class="btn lg" id="rpPreview" ${r.rows.length ? '' : 'disabled'} title="${esc(T('Shows the PDF document without saving it'))}">${icon('eye')}${esc(T('PDF Preview'))}</button>
       <button class="btn lg" id="rpPdf" ${r.rows.length ? '' : 'disabled'}>${icon('pdf')}${esc(T('Export PDF…'))}</button>
@@ -282,6 +300,8 @@ function renderReportSheet() {
     renderReportContent();
   };
   $('rpIncCam').onchange = e => { S.includeCameras = e.target.checked; api.setSetting('includeCameraReport', S.includeCameras); };
+  $('rpPdfCause').onchange = e => { S.pdfCause = e.target.checked; api.setSetting('pdfCause', S.pdfCause); };
+  $('rpPdfAction').onchange = e => { S.pdfAction = e.target.checked; api.setSetting('pdfAction', S.pdfAction); };
   $('rpXlsx').onclick = () => exportExcel();
   $('rpPdf').onclick = () => exportPDF();
   $('rpPreview').onclick = () => previewPDF();
@@ -294,6 +314,10 @@ function renderReportContent() {
   const wi = $('rpWeatherInfo');
   if (wi) { wi.hidden = !badWeatherCount(); wi.lastElementChild.textContent = badWeatherText(); }
   if (r.grouping === 'eventType') el.innerHTML = eventSectionHTML(880);
+  else if (r.grouping === 'comments') {
+    el.innerHTML = r.comments.length ? commentsTableHTML(true, true)
+      : `<div class="info-line" style="font-size:13px">${icon('info')}${esc(T('No comments yet. Enter Cause / Action below the video.'))}</div>`;
+  }
   else if (!r.hasCameraData) {
     el.innerHTML = `<div class="info-line" style="font-size:13px">${icon('info')}${esc(T('No camera data for this folder. Analyze the ZIP file again (⌘O) – the camera of each video is stored automatically.'))}</div>`;
   } else el.innerHTML = cameraSectionHTML(880, T('Videos per camera (sorted by false alarms)'));
@@ -362,6 +386,7 @@ function excelModel() {
     folder: r.folder, periodText: periodText(), cameras: r.cameras, days: r.days, cameraModel: modelTitle(), cameraName: r.cameraName,
     sensor: T(EVAL.SENSOR_TITLES[r.sensor]), site: T(EVAL.SITE_TITLES[r.site]), overallText: overallText(),
     hasCameraData: r.hasCameraData && S.includeCameras,
+    comments: r.comments.map(x => ({ ...x, rating: x.rating === 'true' ? T('True alarm') : x.rating === 'false' ? T('False alarm') : T('Unrated') })),
     rows: r.rows.map(x => rowModel(x, rate, true)), cameraRows: r.cameraRows.map(x => rowModel(x, cameraRate, false)),
     totalRate: rate(sum(r.rows).f),
     badWeatherText: badWeatherCount() ? badWeatherText() : null,
@@ -375,6 +400,7 @@ function excelModel() {
       cameraTitle: T('False Alarms per Camera'), daysFromReport: T('Days (from sheet Report)'),
       cameraFormulaText: T('False alarms per day = false alarms ÷ days · Total row = false ÷ (cameras × days)'),
       camera: T('Camera'), perDay: T('False alarms per day'), badWeather: T('Bad weather'),
+      commentsSheet: T('Comments'), video: T('Video'), rating: T('Rating'),
     },
   };
 }
@@ -424,7 +450,10 @@ function pdfHTML() {
     .eval-banner .res { font-weight: 600; margin-top: 2px; } .eval-banner.ok .res { color: #1f9d3a; } .eval-banner.bad .res { color: #d93025; }
     .warn { color: #e8710a; font-size: 9px; } .chart-title { font-weight: 600; margin: 8px 0 4px; }
     .legend { display: flex; gap: 12px; font-size: 9px; color: #6e6e73; } .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; }
-    .page-break { break-before: page; }`;
+    .page-break { break-before: page; }
+    table.comments td, table.comments th { text-align: left; padding-left: 0; padding-right: 10px; vertical-align: top; }
+    table.comments td.wrap { white-space: normal; }
+    table.comments tr { break-inside: avoid; }`;
   const box = (k, v, wide) => `<div class="ci-box ${wide ? 'wide' : ''}"><div class="k">${esc(k)}</div><div class="v">${esc(v).replace(/\n/g, '<br>')}</div></div>`;
   const boxes = [
     box(T('Period'), (periodText() || '–').replace(' – ', ' –\n')),
@@ -441,6 +470,7 @@ function pdfHTML() {
     <div class="ci-boxes">${boxes.join('')}</div>
     <h2>${esc(T('By event type'))}</h2>${eventSectionHTML(640)}
     ${r.hasCameraData && S.includeCameras ? `<h2 class="page-break">${esc(T('By camera'))}</h2>${cameraSectionHTML(640, T('Videos per camera'))}` : ''}
+    ${r.comments.length && (S.pdfCause || S.pdfAction) ? `<h2>${esc(T('Comments'))}</h2>${commentsTableHTML(S.pdfCause, S.pdfAction)}` : ''}
   </body></html>`;
 }
 

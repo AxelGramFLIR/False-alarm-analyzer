@@ -52,6 +52,24 @@ async function writeExcel(m, file) {
       n => `IF(Report!$B$4*Report!$B$5=0,"",C${n}/(Report!$B$4*Report!$B$5))`, { L, withTarget: false });
   }
 
+  // --- Sheet "Comments" (cause / action per video)
+  if (m.comments && m.comments.length) {
+    const ks = wb.addWorksheet(L.commentsSheet);
+    ks.columns = [44, 22, 14, 12, 40, 40, 14].map(w => ({ width: w }));
+    const head = ks.getRow(1);
+    [L.video, L.eventType, L.rating, L.camera, 'Cause', 'Action', L.badWeather].forEach((t, i) => {
+      const c = head.getCell(i + 1);
+      c.value = t;
+      c.font = { bold: true };
+      c.fill = FILL;
+    });
+    m.comments.forEach((x, i) => {
+      ks.getRow(i + 2).values = [x.video, x.type, x.rating, x.camera || '', x.cause || '', x.action || '', x.badWeather ? '✓' : ''];
+      ks.getRow(i + 2).alignment = { vertical: 'top', wrapText: true };
+    });
+    ks.views = [{ state: 'frozen', ySplit: 1 }];
+  }
+
   await wb.xlsx.writeFile(file);
 }
 

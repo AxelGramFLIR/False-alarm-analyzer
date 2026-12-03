@@ -80,6 +80,48 @@ async function renderValidateBar() {
   $('vbFalse').onclick = () => rateCurrent(false);
   $('vbSkip').onclick = () => skipCurrent();
   $('vbWeather').onclick = () => toggleBadWeather();
+  renderCommentBar();
+}
+
+// ---------------------------------------------------------------- comment (cause / action) below the video
+/** Saves a pending comment edit immediately (before the video is rated, moved or changed). */
+async function flushComment() {
+  const c = S.comment;
+  if (!c.pending) return;
+  clearTimeout(c.timer);
+  const { path, value } = c.pending;
+  c.pending = null;
+  await api.setComment(path, value);
+  const node = S.explorer && [...S.explorer.cache.values()].flat().find(n => same(n.path, path));
+  if (node) { node.comment = value.cause || value.action ? value : null; renderTree(S.explorer); }
+}
+
+async function renderCommentBar() {
+  const bar = $('commentBar');
+  if (!bar) return;
+  const cur = currentVideo();
+  if (bar.contains(document.activeElement) && same(S.comment.path, cur)) return;
+  await flushComment();
+  const c = cur ? await api.comment(cur) : { available: false, cause: '', action: '', suggestions: { cause: [], action: [] } };
+  S.comment.path = c.available ? cur : null;
+  const dis = c.available ? '' : 'disabled';
+  const field = (id, label, value, list) => `<label class="cm-field"><span class="cm-label">${label}:</span>
+    <input class="field" id="${id}" list="${id}List" ${dis} value="${esc(value)}" spellcheck="false"
+      placeholder="${esc(c.available ? T('optional') : T('Select a video in a sorted folder'))}">
+    <datalist id="${id}List">${list.map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>`;
+  bar.innerHTML = `${icon('message')}${field('cmCause', 'Cause', c.cause, c.suggestions.cause)}${field('cmAction', 'Action', c.action, c.suggestions.action)}`;
+  const onInput = () => {
+    if (!S.comment.path) return;
+    S.comment.pending = { path: S.comment.path, value: { cause: $('cmCause').value, action: $('cmAction').value } };
+    clearTimeout(S.comment.timer);
+    S.comment.timer = setTimeout(flushComment, 600);
+  };
+  for (const id of ['cmCause', 'cmAction']) {
+    const inp = $(id);
+    inp.oninput = onInput;
+    inp.onblur = () => flushComment();
+    inp.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); inp.blur(); } };
+  }
 }
 
 // ---------------------------------------------------------------- explorer tile
@@ -218,7 +260,7 @@ function renderTree(tree) {
     return `<div class="row ${sel ? 'selected' : ''}" draggable="true" data-i="${i}" title="${esc(tip)}" style="padding-left:${6 + it.depth * 14}px">
       <span class="chev ${tree.expanded.has(n.path) ? 'open' : ''}" ${n.isDir ? 'data-chev="1"' : ''}>${n.isDir ? icon('chevron') : ''}</span>
       <span class="ico ${cls}">${icon(ic)}</span>
-      <span class="label"><div class="name">${esc(n.name)}</div>${date}</span>${n.badWeather ? `<span class="weather-ico" title="${esc(T('Bad weather'))}">${icon('cloud')}</span>` : ''}${badge}</div>`;
+      <span class="label"><div class="name">${esc(n.name)}</div>${date}</span>${n.comment ? `<span class="comment-ico" title="${esc(['Cause: ' + (n.comment.cause || '–'), 'Action: ' + (n.comment.action || '–')].join('\n'))}">${icon('message')}</span>` : ''}${n.badWeather ? `<span class="weather-ico" title="${esc(T('Bad weather'))}">${icon('cloud')}</span>` : ''}${badge}</div>`;
   }).join('');
   el.scrollTop = top;
 }

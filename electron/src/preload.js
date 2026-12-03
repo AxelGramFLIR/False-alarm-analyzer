@@ -29,6 +29,8 @@ contextBridge.exposeInMainWorld('api', {
   unrated: (root, sort) => invoke('fs:unrated', root, sort),
   ratingCounts: root => invoke('fs:ratingCounts', root),
   badWeather: p => invoke('flags:badWeather', p),
+  comment: p => invoke('flags:comment', p),
+  setComment: (p, c) => invoke('flags:setComment', p, c),
   setBadWeather: (paths, value) => invoke('flags:setBadWeather', paths, value),
   guessFolder: (root, last) => invoke('fs:guessFolder', root, last),
   join: (base, ...parts) => invoke('fs:pathFor', base, ...parts),

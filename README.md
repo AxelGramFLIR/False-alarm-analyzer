@@ -43,6 +43,7 @@ The app is not code-signed. **Windows:** SmartScreen → “More info” → “
    ⌘Z / Ctrl+Z undoes. Videos can also be dragged into the true/false tiles.
    **Bad weather** (key **W**, button or context menu) marks videos recorded in rain, snow, fog etc. (cloud icon;
    stored in `video_flags.json` in the sorted folder).
+   **Comment** per video with *Cause* and *Action* (fields below the video, speech bubble icon in the explorer).
 3. **Report…** (button in the header) – false alarm rate per event type and per camera, evaluation against the
    target values, Excel and PDF export. Check boxes: *include videos with bad weather in the calculation* and
    *include false alarms per camera in export*.

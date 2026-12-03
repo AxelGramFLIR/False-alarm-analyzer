@@ -272,7 +272,12 @@ handle('fs:list', (dir, sort) => {
   const root = video && flags.rootOf(video.path);
   if (root) {
     const bad = flags.badWeatherSet(root);
-    for (const e of list) if (!e.isDir && bad.has(e.name)) e.badWeather = true;
+    const comments = flags.commentsOf(root);
+    for (const e of list) {
+      if (e.isDir) continue;
+      if (bad.has(e.name)) e.badWeather = true;
+      if (comments[e.name]) e.comment = comments[e.name];
+    }
   }
   return list;
 });
@@ -304,6 +309,12 @@ handle('fs:undo', moves => {
   return r;
 });
 handle('flags:badWeather', p => ({ available: !!flags.rootOf(p), value: flags.isBadWeather(p) }));
+handle('flags:comment', p => flags.getComment(p));
+handle('flags:setComment', (p, c) => {
+  const ok = flags.setComment(p, c);
+  log(`[COMMENT] ${path.basename(p)}: cause="${(c && c.cause) || ''}" action="${(c && c.action) || ''}"`);
+  return ok;
+});
 handle('flags:setBadWeather', (paths, value) => {
   const n = flags.setBadWeather(paths, value);
   log(`[WEATHER] ${value ? 'set' : 'cleared'} ${n}: ${paths.map(p => path.basename(p)).join(', ')}`);
